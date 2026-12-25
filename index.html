@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Central de apps</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2c2360">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Central">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--noite:#1c1440;--vidro:rgba(30,19,68,.46);--fio:rgba(255,255,255,.2);--texto:#fff;--suave:#dcd3f0;--sol:#ffc27d;--folha:#2a2052;--erro:#ffb3b3}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--noite)}
+body{margin:0;min-height:100%;color:var(--texto);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,Roboto,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#papel{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:760px;min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding:calc(26px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom))}
+header{text-align:center;padding-bottom:24px;text-shadow:0 1px 14px rgba(28,20,64,.5)}
+#hora{font-size:clamp(68px,21vw,104px);line-height:1;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#data{margin-top:4px;font-size:18px}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#grade{list-style:none;margin:0;padding:22px 8px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:20px 2px;border-radius:32px;background:var(--vidro);border:1px solid var(--fio);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:1.25;text-decoration:none;text-align:center;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.app>span:last-child{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 3px rgba(20,12,50,.85),0 0 8px rgba(20,12,50,.45)}
+.ic{position:relative;display:grid;place-items:center;width:62px;height:62px;flex:none;border-radius:17px;color:#fff;font-size:28px;font-weight:700;box-shadow:0 5px 14px rgba(15,8,40,.38);transition:transform .12s}
+.ic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}
+.app:active .ic{transform:scale(.92)}
+.sem .ic img{opacity:.5}
+.selo{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sol);color:#33205a}
+.selo svg{width:14px;height:14px}
+.ponto{position:absolute;z-index:1;right:-5px;top:-5px;width:17px;height:17px;border-radius:50%;border:3px solid #1c1440;background:var(--sol)}
+.ponto.cai{display:grid;place-items:center;right:-7px;top:-7px;width:24px;height:24px;background:#fff;color:#33205a;font:800 14px/1 system-ui,sans-serif}
+.fora .ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(28,20,64,.62)}
+.org .ic{touch-action:none;cursor:grab}
+.org li.leva{opacity:.45}
+#vazio{grid-column:1/-1;text-align:center;padding:26px 14px;color:var(--suave)}
+#faixa{margin:0 0 12px;text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 10px rgba(28,20,64,.7)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:4px;width:min(360px,calc(100% - 28px));padding:7px;border-radius:26px;background:rgba(24,15,58,.72);border:1px solid var(--fio);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:7px 2px;border:0;border-radius:20px;background:none;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+nav button:active,nav [aria-pressed=true]{background:rgba(255,255,255,.16)}
+nav [aria-pressed=true]{color:var(--sol)}
+nav svg{width:23px;height:23px}
+svg.t{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:14px}
+dialog{width:min(480px,100%);max-width:100%;max-height:92vh;max-height:92dvh;margin:auto auto 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:28px 28px 0 0;background:var(--folha);color:#fff;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(16,9,40,.6)}
+@media(min-width:640px){dialog{margin:auto;border-radius:28px;padding:24px}}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.topo h2{flex:1;margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+.x svg{width:20px;height:20px}
+label{display:block;margin:14px 0 6px;font-size:15px;font-weight:600}
+input[type=text]{width:100%;min-height:50px;padding:0 14px;border:1.5px solid #8b7fb8;border-radius:14px;background:#1f1740;color:#fff;font:inherit}
+input::placeholder{color:#a99fce}
+.nota{margin:7px 0 0;font-size:14px;line-height:1.45;color:var(--suave);overflow-wrap:anywhere}
+.nota.ruim{color:var(--erro)}.nota.bom{color:#a8efc4}
+.cores{display:flex;flex-wrap:wrap;gap:8px}
+.cores button{width:44px;height:44px;border-radius:14px;border:3px solid transparent;background-clip:padding-box;cursor:pointer}
+.cores [aria-pressed=true]{border-color:#fff}
+.chave{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);font-weight:400;cursor:pointer}
+.chave input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--sol)}
+.chave b{display:block}.chave small{font-size:14px;color:var(--suave)}
+.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:10px;padding:8px 14px;border:0;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.bt.forte{margin-top:18px;background:var(--sol);color:#2c1d4d}
+.bt.fim{background:none;color:var(--erro)}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.bt:disabled{opacity:.4;cursor:default}
+.lin{padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+.lin b{display:block}.lin p{margin:2px 0 0;font-size:15px;color:var(--suave)}
+.lin.meu b{color:var(--sol)}
+#passos{margin:0;padding-left:22px}#passos li{margin:6px 0}
+#lista{width:100%;height:120px;margin-top:12px;padding:10px;border-radius:12px;border:1px solid #6f63a0;background:#1f1740;color:#e9e3fa;font:13px/1.4 ui-monospace,monospace;resize:none}
+#aviso{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;align-items:center;width:max-content;max-width:calc(100% - 28px);padding:4px 16px;min-height:48px;border-radius:16px;background:#fff;color:#231747;font-size:15px;box-shadow:0 8px 30px rgba(15,8,40,.45)}
+#aviso[hidden],[hidden]{display:none!important}
+#aviso button{min-height:44px;padding:0 6px;border:0;background:none;color:#6a2fb5;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:400px){.app{font-size:12px}}
+@media(max-width:350px){#grade{grid-template-columns:repeat(3,minmax(0,1fr))}.app{font-size:13px}}
+@media(max-height:560px){#hora{font-size:48px}header{padding-bottom:14px}main{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="papel" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2360"/><stop offset=".3" stop-color="#6a3a86"/><stop offset=".5" stop-color="#d65474"/><stop offset=".64" stop-color="#ffb86b"/></linearGradient>
+<radialGradient id="luz"><stop offset="0" stop-color="#ffe9bd" stop-opacity=".9"/><stop offset="1" stop-color="#ffb86b" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#ceu)" d="M0 0h400v800H0z"/>
+<g id="estrelas" fill="#fff"><circle cx="46" cy="70" r="1.300"/><circle cx="112" cy="32" r="1"/><circle cx="338" cy="54" r="1.500"/><circle cx="290" cy="112" r="1"/><circle cx="74" cy="150" r="1"/><circle cx="372" cy="146" r="1.100"/><circle cx="210" cy="22" r="1.200"/></g>
+<g id="mais" fill="#fff" opacity="0"><circle cx="22" cy="118" r="1.600"/><circle cx="150" cy="84" r="1"/><circle cx="248" cy="58" r="1.400"/><circle cx="384" cy="88" r="1.700"/><circle cx="16" cy="212" r="1.300"/><circle cx="388" cy="230" r="1.400"/><circle cx="128" cy="236" r="1.100"/><circle cx="312" cy="196" r="1.500"/><circle cx="56" cy="318" r="1.200"/><circle cx="196" cy="300" r="1.300"/><circle cx="352" cy="330" r="1.100"/><circle cx="104" cy="394" r="1.200"/></g>
+<g id="sol"><circle cx="276" cy="500" r="150" fill="url(#luz)"/><circle cx="276" cy="500" r="40" fill="#fff0cd"/></g>
+<g id="serras">
+<path fill="#b04a78" d="M0 520 52 468 88 494 142 430 170 462 196 446 252 512 306 476 352 508 400 470V800H0z"/>
+<path fill="#7b3777" d="M0 566C40 540 64 512 98 520S160 574 206 558 282 520 318 532 372 566 400 548V800H0z"/>
+<path fill="#4c2768" d="M0 628C52 588 104 596 148 616S236 642 286 612 366 590 400 606V800H0z"/>
+<path fill="#2e1b51" d="M0 690C70 652 136 668 196 684S330 700 400 660V800H0z"/>
+</g>
+<path fill="#1c1440" d="M0 752C90 722 170 738 250 744S360 738 400 726V800H0z"/>
+<g fill="#1c1440"><path d="M58 740V690l-13 13 9-19-17 5 18-13-18-6 20 1-8-16 14 14 4-17 3 18 14-11-9 15 19 1-18 7 15 11-17-6 7 18-12-14V740z"/><path d="M330 738V702l-10 9 7-14-13 4 14-10-13-4 15 1-5-12 10 10 3-12 3 13 10-8-7 11 14 1-13 5 11 8-13-4 5 13-9-10V738z"/></g>
+</svg>
+<script>
+/* ---------- céu conforme a hora ---------- */
+// ceu: 4 cores de cima para baixo (a hora é branca: as de cima têm contraste 4,5:1); luz: brilho em volta do astro
+const CEUS = {
+  amanhecer: { ceu: ['#2f3f7d', '#665698', '#b05c7e', '#f5b084'], luz: ['#ffd9a8', '#f5b084', .7], sol: '#ffb38a', cy: 512, estrelas: .35, mais: 0, serras: ['#8a4f85', '#653d7a', '#43306b', '#2a2054'] },
+  dia: { ceu: ['#1d4f91', '#27639f', '#3773ad', '#9cc8e6'], luz: ['#ffc95e', '#9cc8e6', .25], sol: '#ffb938', cy: 424, estrelas: 0, mais: 0, serras: ['#3f6f96', '#2f5a80', '#28476f', '#232f5c'] },
+  entardecer: { ceu: ['#2c2360', '#6a3a86', '#d65474', '#ffb86b'], luz: ['#ffe9bd', '#ffb86b', .9], sol: '#fff0cd', cy: 500, estrelas: 1, mais: 0, serras: ['#b04a78', '#7b3777', '#4c2768', '#2e1b51'] },
+  noite: { ceu: ['#0b0d2a', '#151a45', '#232a63', '#3b3f80'], luz: ['#9d9ad6', '#3b3f80', .5], sol: '#c4c0e0', cy: 424, estrelas: 1, mais: 1, serras: ['#3a3878', '#302a66', '#272057', '#20184a'] }
+};
+let momento = '';
+function ceu(h) {
+  const $ = i => document.getElementById(i);
+  const m = h < 5 || h >= 19 ? 'noite' : h < 8 ? 'amanhecer' : h < 17 ? 'dia' : 'entardecer', c = CEUS[m];
+  if (m === momento) return;
+  momento = m;
+  [...$('ceu').children].forEach((s, i) => s.setAttribute('stop-color', c.ceu[i]));
+  [...$('luz').children].forEach((s, i) => s.setAttribute('stop-color', c.luz[i]));
+  $('luz').firstElementChild.setAttribute('stop-opacity', c.luz[2]);
+  for (const x of $('sol').children) x.setAttribute('cy', c.cy);
+  $('sol').lastElementChild.setAttribute('fill', c.sol);
+  for (const k of ['estrelas', 'mais']) $(k).setAttribute('opacity', c[k]);
+  [...$('serras').children].forEach((s, i) => s.setAttribute('fill', c.serras[i]));
+  document.querySelector('meta[name=theme-color]').content = c.ceu[0];
+}
+ceu(new Date().getHours());
+</script>
+<main>
+<h1>Central de apps</h1>
+<header><div id="hora">--:--</div><div id="data"></div></header>
+<p id="faixa" hidden>Toque em um app para editar ou arraste o ícone para mudar a ordem.</p>
+<ul id="grade"></ul>
+</main>
+<nav aria-label="Opções">
+<button id="bAdd"><svg class="t" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
+<button id="bOrg" aria-pressed="false"><svg class="t" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>Organizar</span></button>
+<button id="bAju"><svg class="t" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg>Ajuda</button>
+</nav>
+
+<dialog id="dApp" aria-labelledby="tApp">
+<form id="fApp" novalidate>
+<div class="topo"><span class="ic" id="pic"></span><h2 id="tApp"></h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<label for="cLink">Link do repositório ou do site</label>
+<input type="text" id="cLink" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github.com/usuario/repositorio">
+<p class="nota" id="nLink" role="status"></p>
+<label for="cNome">Nome</label>
+<input type="text" id="cNome" maxlength="24" autocomplete="off">
+<p class="nota ruim" id="nNome" hidden>Escreva um nome para o app.</p>
+<div id="blocoCor"><label id="lCor">Cor do ícone</label><div class="cores" id="cores" role="group" aria-labelledby="lCor"></div></div>
+<label class="chave"><input type="checkbox" id="cPriv"><span><b>Só neste aparelho</b><small>Fica fora da lista pública do GitHub. Use para telas de adm.</small></span></label>
+<button class="bt forte">Salvar</button>
+</form>
+<div id="extras">
+<div class="par"><button class="bt" id="bAntes">Mover antes</button><button class="bt" id="bDepois">Mover depois</button></div>
+<div class="par"><button class="bt" id="bCopia">Copiar link</button><a class="bt" id="bRepo" target="_blank" rel="noopener">Ver no GitHub</a></div>
+<button class="bt fim" id="bRem">Remover da Central</button>
+</div>
+</dialog>
+
+<dialog id="dAju" aria-labelledby="tAju">
+<div class="topo"><h2 id="tAju">Como os apps abrem</h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="linhas"></div>
+<div class="lin"><b>Sinais no ícone</b><p>Ponto dourado: o app mudou desde a última vez que você abriu por aqui. "!": a página está fora do ar.</p></div>
+<button class="bt forte" id="bInst" hidden>Instalar a Central</button>
+<div class="lin"><b>Levar minha lista para todos os aparelhos</b><p>O que você muda aqui fica só neste aparelho até você publicar a lista no GitHub.</p><button class="bt" id="bPub">Publicar a lista</button></div>
+<div class="lin"><b>Recomeçar</b><p>Desfaz tudo o que você mudou neste aparelho, inclusive os apps guardados só aqui.</p><button class="bt fim" id="bZera">Voltar à lista do GitHub</button></div>
+</dialog>
+
+<dialog id="dPub" aria-labelledby="tPub">
+<div class="topo"><h2 id="tPub">Publicar a lista</h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<ol id="passos"><li>Toque em <b>Copiar a lista</b>.</li><li>No GitHub, abra o arquivo <b>apps.js</b> da Central e toque no lápis.</li><li>Apague tudo, cole e salve em <b>Commit changes</b>.</li></ol>
+<p class="nota" id="nPub"></p>
+<textarea id="lista" readonly aria-label="Conteúdo do apps.js"></textarea>
+<button class="bt forte" id="bLista">Copiar a lista</button>
+</dialog>
+<div id="aviso" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+
+<script src="apps.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const CHAVE = 'central_v1';
+const CORES = ['#d6336c','#e8590c','#b7791f','#2b8a3e','#0b7285','#1c6dd0','#5b3fd6','#8a2fb0','#495057'];
+const LAPIS = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
+const texto = v => typeof v === 'string' ? v : '';
+const curto = v => [...v].slice(0, 24).join('');
+const limpo = a => a && texto(a.id) && texto(a.nome).trim() ? { id: a.id, nome: a.nome, repo: texto(a.repo), site: texto(a.site), icone: texto(a.icone), ...(texto(a.cor) && { cor: a.cor }) } : null;
+const base = (typeof APPS !== 'undefined' && Array.isArray(APPS) ? APPS : []).map(limpo).filter(Boolean);
+base.forEach((a, i) => { const id = a.id; for (let n = 2; base.findIndex(b => b.id === a.id) < i; n++) a.id = id + '-' + n; }); // linha copiada sem trocar o id
+const erroLista = typeof APPS === 'undefined';
+
+/* ---------- endereços ---------- */
+// github.com/usuario/repo vira usuario.github.io/repo/ ; um arquivo .html do repositório abre direto nele
+function lerLink(txt) {
+  txt = (txt || '').trim();
+  if (!txt) return null;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(txt)) txt = 'https://' + txt;
+  let u;
+  try { u = new URL(txt); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || u.username || u.password) return null;
+  u.protocol = 'https:';
+  if (/^(www\.)?github\.com$/.test(u.hostname)) {
+    const [dono, r, tipo, , ...resto] = u.pathname.split('/').filter(Boolean);
+    const nome = (r || '').replace(/\.git$/, '');
+    if (!/^[a-z\d-]+$/i.test(dono || '') || !/^[\w.-]+$/.test(nome)) return null;
+    const host = dono.toLowerCase() + '.github.io';
+    const pag = tipo === 'blob' && /\.html$/i.test(resto.at(-1) || '') ? resto.join('/') : '';
+    const raiz = nome.toLowerCase() === host ? '' : nome + '/';
+    return { repo: `https://github.com/${dono}/${nome}`, site: `https://${host}/${raiz}${pag === 'index.html' ? '' : pag}`, pag, nome };
+  }
+  if (u.hostname.endsWith('.github.io')) { // .../APP, .../APP/ e .../APP/index.html são o mesmo app
+    u.pathname = u.pathname.replace(/\/index\.html$/, '/');
+    if (!/\/$|\.[^/]+$/.test(u.pathname)) u.pathname += '/';
+  }
+  return { repo: '', site: u.href, nome: u.pathname.split('/').filter(Boolean)[0] || u.hostname };
+}
+const endereco = a => (lerLink(a.site) || lerLink(a.repo) || {}).site || '';
+const imagemOk = s => /^(https:\/\/|data:image\/|[\w./-]+$)/.test(s || '') ? s : '';
+
+/* ---------- o que foi mudado neste aparelho ---------- */
+const vazio = () => ({ ordem: [], extras: [], edicoes: {}, removidos: [], ids: base.map(a => a.id) });
+const naBase = id => base.find(a => a.id === id);
+function carregar() {
+  const n = vazio(); let g;
+  try { g = JSON.parse(localStorage.getItem(CHAVE)); } catch {}
+  if (!g || typeof g !== 'object') return n;
+  const ids = l => Array.isArray(l) ? l.filter(texto) : [], antes = ids(g.ids);
+  n.ordem = ids(g.ordem); n.removidos = ids(g.removidos);
+  for (const x of Array.isArray(g.extras) ? g.extras : []) {
+    const a = limpo(x);
+    if (a && !n.extras.some(e => e.id === a.id)) n.extras.push(Object.assign(a, { privado: x.privado === true, deBase: x.deBase === true }));
+  }
+  for (const [id, e] of Object.entries(g.edicoes && typeof g.edicoes === 'object' ? g.edicoes : {})) {
+    const para = e && limpo(e.para);
+    if (para && para.id === id) n.edicoes[id] = { de: texto(e.de), para };
+  }
+  if (erroLista) { n.ids = antes; return n; } // lista quebrada no GitHub: não mexe em nada até ela voltar
+  // o apps.js mudou no GitHub: a versão de lá vale sobre as edições antigas daqui
+  for (const id in n.edicoes) if (!naBase(id) || JSON.stringify(naBase(id)) !== n.edicoes[id].de) delete n.edicoes[id];
+  n.removidos = n.removidos.filter(naBase);
+  n.extras = n.extras.filter(a => {
+    const b = naBase(a.id), url = endereco(a);
+    if (!a.privado && url && base.some(x => endereco(x) === url)) return false; // já foi publicado
+    if (b && !a.deBase) { // outro app com o mesmo nome interno
+      if (a.privado && endereco(b) === url) a.deBase = true;
+      else { const novo = novoId(a.nome, n.extras); n.ordem = n.ordem.map(i => i === a.id ? novo : i); a.id = novo; }
+    }
+    return true;
+  });
+  const comum = l => l.filter(i => naBase(i) && antes.includes(i)).join();
+  if (comum(n.ids) !== comum(antes) && comum(n.ids) !== comum(n.ordem)) n.ordem = [];
+  return n;
+}
+let podeGuardar = true, L = carregar();
+function guardar() { try { localStorage.setItem(CHAVE, JSON.stringify(L)); podeGuardar = true; } catch { podeGuardar = false; } }
+try { if (localStorage.getItem(CHAVE) && !erroLista) guardar(); } catch {} // já grava a arrumação feita ao carregar
+// a Central pode estar aberta em outra aba: vale sempre o que foi guardado por último
+function reler() { if (podeGuardar) L = carregar(); }
+addEventListener('storage', e => { if (e.key === CHAVE || e.key === null) { reler(); if (!arr) desenhar(); } });
+
+function apps() {
+  const priv = L.extras.filter(a => a.privado).map(a => a.id);
+  const l = base.filter(a => !L.removidos.includes(a.id) && !priv.includes(a.id)).map(a => ({ ...a, ...(L.edicoes[a.id] || {}).para }));
+  for (const a of L.extras) if (!l.some(b => b.id === a.id)) l.push(a);
+  const pos = a => { const i = L.ordem.indexOf(a.id); return i < 0 ? 1e6 : i; };
+  return l.map((a, i) => [a, i]).sort((x, y) => pos(x[0]) - pos(y[0]) || x[1] - y[1]).map(x => x[0]);
+}
+
+/* ---------- tela ---------- */
+let org = false;
+const corDe = a => CORES.includes(a.cor) ? a.cor : CORES[[...a.nome].reduce((s, c) => s + c.codePointAt(0), 0) % CORES.length];
+function icone(el, a) {
+  el.replaceChildren();
+  el.style.background = corDe(a);
+  const letra = ([...a.nome.trim()][0] || '?').toUpperCase();
+  const src = imagemOk(a.icone);
+  if (!src) return el.append(letra);
+  const im = new Image();
+  im.alt = ''; im.draggable = false; im.onerror = () => im.replaceWith(letra); im.src = src;
+  el.append(im);
+}
+function desenhar() {
+  const g = $('grade'), l = apps();
+  g.replaceChildren(); g.classList.toggle('org', org);
+  for (const a of l) {
+    const li = document.createElement('li'), url = endereco(a), abre = url && !org;
+    const el = document.createElement(abre ? 'a' : 'button');
+    el.className = 'app' + (url ? '' : ' sem');
+    if (abre) { el.href = url; el.target = '_blank'; el.rel = 'noopener'; el.onclick = () => abriu(url); el.onauxclick = e => { if (e.button === 1) abriu(url); }; }
+    else el.onclick = () => abrirApp(a.id);
+    // segurar o dedo (ou botão direito) abre as opções
+    el.oncontextmenu = e => { e.preventDefault(); if (!arr) abrirApp(a.id); };
+    const ic = document.createElement('span'), nome = document.createElement('span');
+    ic.className = 'ic'; icone(ic, a); nome.textContent = a.nome;
+    if (org) { ic.insertAdjacentHTML('beforeend', `<i class="selo">${LAPIS}</i>`); ic.onpointerdown = e => pegar(e, li); el.setAttribute('aria-label', 'Editar ' + a.nome); }
+    else if (!url) el.setAttribute('aria-label', a.nome + ', falta o link');
+    li.dataset.id = a.id; el.append(ic, nome); li.append(el); g.append(li);
+  }
+  if (!l.length) {
+    const v = document.createElement('li'); v.id = 'vazio';
+    v.textContent = erroLista ? 'O arquivo apps.js tem um erro ou não foi enviado. Confira no GitHub se ele foi colado inteiro.' : 'Nenhum app ainda. Toque em Adicionar e cole o link do repositório.';
+    g.append(v);
+  }
+  $('faixa').hidden = !org || !l.length;
+  sinalizar();
+}
+function relogio() {
+  const d = new Date(), t = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hora').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  $('data').textContent = t[0].toUpperCase() + t.slice(1);
+  ceu(d.getHours());
+}
+
+/* ---------- app atualizado ou fora do ar ---------- */
+// Só dá para perguntar aos apps do mesmo github.io. A marca é a data de publicação que o servidor informa.
+const VISTO = 'central_v1_visto', estado = {}, aberto = {};
+let visto = {}, gravou = true, ultima = 0;
+function lerVisto() {
+  if (!gravou) return; // sem espaço, vale o que está na memória
+  try {
+    const g = JSON.parse(localStorage.getItem(VISTO));
+    if (g && typeof g === 'object' && !Array.isArray(g)) visto = Object.fromEntries(Object.entries(g).filter(x => x[1] && typeof x[1] === 'string'));
+  } catch {}
+}
+function gravarVisto() { try { localStorage.setItem(VISTO, JSON.stringify(visto)); gravou = true; } catch { gravou = false; } }
+function marcar(url) { lerVisto(); visto[url] = estado[url].marca; gravarVisto(); }
+// novo de verdade: se o servidor informa datas, só conta a mais recente
+const maisNova = (m, v) => !!m && !!v && m !== v && !(/GMT$/.test(m) && /GMT$/.test(v) && Date.parse(m) <= Date.parse(v));
+function abriu(url) {
+  const e = estado[url];
+  aberto[url] = Date.now();
+  if (e && !e.fora && maisNova(e.marca, visto[url])) marcar(url);
+  sinalizar();
+}
+// No modo organizar os apps são botões, então nada aparece neles.
+function sinalizar() {
+  for (const el of document.querySelectorAll('#grade a.app')) {
+    const url = el.getAttribute('href'), e = estado[url] || {}, novo = !e.fora && maisNova(e.marca, visto[url]);
+    el.querySelector('.ponto')?.remove(); el.classList.toggle('fora', !!e.fora); el.removeAttribute('aria-label');
+    if (!e.fora && !novo) continue;
+    el.firstChild.insertAdjacentHTML('beforeend', e.fora ? '<i class="ponto cai">!</i>' : '<i class="ponto"></i>');
+    el.setAttribute('aria-label', el.lastChild.textContent + (e.fora ? ', fora do ar' : ', atualizado'));
+  }
+}
+async function consultar() {
+  if (navigator.onLine === false) return;
+  const inicio = ultima = Date.now(), urls = apps().map(endereco).filter(Boolean);
+  lerVisto();
+  const velhos = erroLista ? [] : Object.keys(visto).filter(u => !urls.includes(u));
+  if (velhos.length) { for (const u of velhos) delete visto[u]; gravarVisto(); }
+  await Promise.all(urls.filter(u => new URL(u).origin === location.origin).map(async url => {
+    let r, m;
+    try { r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); m = r.ok && (r.headers.get('last-modified') || r.headers.get('etag')); } catch {}
+    const e = estado[url] ||= {};
+    e.fora = !!r && r.status === 404;
+    // primeira vez, ou aberto enquanto a resposta vinha: já conta como visto
+    if (m) {
+      e.marca = m;
+      const abri = aberto[url] >= inicio || /GMT$/.test(m) && Date.parse(m) <= aberto[url];
+      if (!visto[url] || abri && maisNova(m, visto[url])) marcar(url);
+    }
+    sinalizar();
+  }));
+}
+const reconsultar = () => { if (document.visibilityState === 'visible' && Date.now() - ultima >= 3e5) consultar(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  relogio(); reconsultar();
+  if (!arr && !document.querySelector('dialog[open]')) { reler(); desenhar(); }
+});
+addEventListener('online', consultar); setInterval(reconsultar, 6e4);
+
+/* ---------- arrastar para mudar a ordem ---------- */
+let arr = null, soltou = 0;
+function pegar(e, li) {
+  if (e.button) return;
+  arr = { li, x: e.clientX, y: e.clientY, andou: false };
+  try { e.target.releasePointerCapture(e.pointerId); } catch {}
+}
+addEventListener('pointermove', e => {
+  if (!arr) return;
+  if (!arr.andou && Math.hypot(e.clientX - arr.x, e.clientY - arr.y) < 8) return;
+  arr.andou = true; arr.li.classList.add('leva');
+  const alvo = document.elementFromPoint(e.clientX, e.clientY)?.closest('#grade li');
+  if (!alvo || alvo === arr.li) return;
+  const l = [...$('grade').children];
+  l.indexOf(alvo) > l.indexOf(arr.li) ? alvo.after(arr.li) : alvo.before(arr.li);
+});
+function soltar() {
+  if (!arr) return;
+  arr.li.classList.remove('leva');
+  if (arr.andou) { soltou = Date.now(); L.ordem = [...$('grade').children].map(i => i.dataset.id); guardar(); if (!podeGuardar) salvo(''); }
+  arr = null;
+}
+addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+$('grade').addEventListener('click', e => { if (Date.now() - soltou < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+/* ---------- avisos e janelas ---------- */
+let relAviso;
+function avisar(txt, desfaz) {
+  const [s, b] = $('aviso').children;
+  // com uma janela aberta, o aviso precisa ficar dentro dela para aparecer por cima
+  (document.querySelector('dialog[open]') || document.body).append($('aviso'));
+  s.textContent = txt; b.hidden = !desfaz; b.onclick = () => { desfaz(); $('aviso').hidden = true; };
+  $('aviso').hidden = false; clearTimeout(relAviso);
+  relAviso = setTimeout(() => { $('aviso').hidden = true; }, desfaz ? 7000 : 3500);
+}
+const salvo = (txt, desfaz) => avisar(podeGuardar ? txt : 'Este navegador não deixou guardar. A mudança some ao fechar.', desfaz);
+const fora = (d, e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+for (const d of document.querySelectorAll('dialog')) {
+  let comecou = false; // só fecha se o toque começou e terminou fora da janela
+  d.addEventListener('pointerdown', e => { comecou = fora(d, e); });
+  d.addEventListener('click', e => { if (comecou && fora(d, e) || e.target.closest('[data-fecha]')) d.close(); });
+  d.addEventListener('close', () => { if (d.contains($('aviso'))) document.body.append($('aviso')); });
+}
+async function copiar(txt, campo) {
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch { if (campo) { campo.focus(); campo.select(); try { return document.execCommand('copy'); } catch {} } return false; }
+}
+
+/* ---------- adicionar e editar ---------- */
+let atual = null, rasc = {}, busca = 0, espera;
+function abrirApp(id) {
+  reler(); busca++; clearTimeout(espera);
+  const a = id && apps().find(x => x.id === id);
+  atual = a ? a.id : null;
+  rasc = a ? { ...a } : { nome: '', icone: '', privado: false };
+  $('tApp').textContent = a ? a.nome : 'Adicionar app';
+  $('cLink').value = rasc.site || rasc.repo || ''; $('cNome').value = rasc.nome; $('cPriv').checked = !!rasc.privado;
+  $('nNome').hidden = true; $('extras').hidden = !a;
+  rasc.nomeMeu = !!a; rasc.auto = /^https:/.test(rasc.icone);
+  if (a) {
+    const l = apps().map(x => x.id), i = l.indexOf(a.id), r = (lerLink(a.repo) || {}).repo;
+    $('bAntes').disabled = !i; $('bDepois').disabled = i === l.length - 1;
+    $('bCopia').disabled = !endereco(a);
+    $('bRepo').hidden = !r; if (r) $('bRepo').href = r;
+  }
+  mostrarLink(a && !endereco(a) ? 'Falta o link deste app. Cole aqui o link do repositório.' : '');
+  pintar();
+  $('dApp').showModal(); $('dApp').scrollTop = 0;
+  if (!a || !endereco(a)) $('cLink').focus(); else $('tApp').closest('.topo').querySelector('.x').focus();
+}
+function pintar() {
+  icone($('pic'), { ...rasc, nome: $('cNome').value || '+' });
+  $('blocoCor').hidden = !!imagemOk(rasc.icone);
+  $('cores').replaceChildren(...CORES.map((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.backgroundColor = c;
+    b.setAttribute('aria-label', 'Cor ' + (i + 1)); b.setAttribute('aria-pressed', c === corDe({ ...rasc, nome: $('cNome').value || '+' }));
+    b.onclick = () => { rasc.cor = c; pintar(); };
+    return b;
+  }));
+}
+function mostrarLink(msg, tipo) {
+  const r = lerLink($('cLink').value), n = $('nLink');
+  n.className = 'nota ' + (tipo || '');
+  n.textContent = msg || (r ? 'Vai abrir: ' + r.site.replace('https://', '') : $('cLink').value.trim() ? '' : 'Pode colar o link do repositório: eu descubro o endereço do app.');
+}
+// Só dá para olhar por dentro dos apps no mesmo github.io da Central.
+async function espiar(site) {
+  if (new URL(site).origin !== location.origin) return null;
+  const r = await fetch(site); if (!r.ok) return { falta: true };
+  const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+  const abs = (h, b) => { try { return new URL(h, b).href; } catch { return ''; } };
+  const o = { nome: (d.title || '').split(/ [—–|-] /)[0].trim(), icone: '', instala: false };
+  const li = d.querySelector('link[rel~="apple-touch-icon"]') || d.querySelector('link[rel~="icon"]');
+  if (li) o.icone = abs(li.getAttribute('href'), site);
+  const m = d.querySelector('link[rel="manifest"]');
+  if (m) try {
+    const mu = abs(m.getAttribute('href'), site), rm = await fetch(mu), j = rm.ok ? await rm.json() : null;
+    if (j) {
+      o.nome = j.short_name || j.name || o.nome;
+      const tam = i => /any/.test(i.sizes) ? 512 : parseInt(i.sizes) || 0, ic = (j.icons || []).filter(i => i.src).sort((a, b) => Math.abs(tam(a) - 192) - Math.abs(tam(b) - 192));
+      if (ic[0]) o.icone = abs(ic[0].src, mu);
+      o.instala = !!((j.name || j.short_name) && /standalone|fullscreen|minimal-ui/.test(j.display) && ic.some(i => tam(i) >= 192));
+    }
+  } catch {}
+  if (!/^(https:|data:image\/)/.test(o.icone) || o.icone.length > 20000) o.icone = '';
+  return o;
+}
+const semPorcento = s => { try { return decodeURIComponent(s); } catch { return s; } };
+$('cLink').oninput = () => {
+  const r = lerLink($('cLink').value), v = ++busca;
+  mostrarLink();
+  if (rasc.auto) { rasc.icone = ''; rasc.auto = false; }
+  if (!rasc.nomeMeu) $('cNome').value = r ? curto(semPorcento(r.nome)) : '';
+  pintar(); clearTimeout(espera);
+  if (r) espera = setTimeout(async () => {
+    let o = null; try { o = await espiar(r.site); } catch {}
+    if (v !== busca || !o) return;
+    if (o.falta) return mostrarLink('Não achei página em ' + r.site.replace('https://', '') + '. Confira no GitHub se a publicação (Pages) está ligada.', 'ruim');
+    if (o.icone && (!rasc.icone || rasc.auto)) { rasc.icone = o.icone; rasc.auto = true; }
+    if (!rasc.nomeMeu && o.nome) $('cNome').value = curto(texto(o.nome));
+    mostrarLink(o.instala ? 'App encontrado. Dá para instalar no aparelho.' : 'App encontrado. Ele ainda não pode ser instalado, então abre no navegador.', 'bom');
+    pintar();
+  }, 500);
+};
+$('cNome').oninput = () => { rasc.nomeMeu = !!$('cNome').value; $('nNome').hidden = true; pintar(); };
+$('fApp').onsubmit = e => {
+  e.preventDefault();
+  const txt = $('cLink').value.trim(), r = lerLink(txt), nome = $('cNome').value.trim();
+  if (txt && !r || !txt && !atual) { mostrarLink(txt ? 'Esse link não parece certo. Use algo como github.com/usuario/repositorio.' : 'Cole o link do app.', 'ruim'); return $('cLink').focus(); }
+  if (!nome) { $('nNome').hidden = false; return $('cNome').focus(); }
+  const l = apps(), igual = r && l.find(x => x.id !== atual && endereco(x) === r.site);
+  if (igual) { mostrarLink('Esse link já está no app ' + igual.nome + '.', 'ruim'); return $('cLink').focus(); }
+  const era = atual && l.find(x => x.id === atual);
+  const saiuDoPrivado = era && era.privado && !era.deBase && !$('cPriv').checked;
+  const a = { id: atual && !saiuDoPrivado ? atual : novoId(nome), nome, repo: '', site: '', icone: imagemOk(rasc.icone), privado: $('cPriv').checked };
+  if (era && txt === (era.site || era.repo || '')) { a.repo = era.repo || ''; a.site = era.site || ''; }
+  else if (r) { a.repo = r.repo; a.site = r.repo && !r.pag ? '' : r.site; }
+  if (CORES.includes(rasc.cor)) a.cor = rasc.cor;
+  if (saiuDoPrivado) { L.extras.find(x => x.id === atual).id = a.id; L.ordem = L.ordem.map(i => i === atual ? a.id : i); }
+  const b = naBase(a.id), antes = L.extras.findIndex(x => x.id === a.id);
+  a.deBase = !!b; L.removidos = L.removidos.filter(i => i !== a.id);
+  delete L.edicoes[a.id];
+  if (b && !a.privado) { if (antes >= 0) L.extras.splice(antes, 1); L.edicoes[a.id] = { de: JSON.stringify(b), para: limpo(a) }; }
+  else antes >= 0 ? L.extras[antes] = a : L.extras.push(a);
+  if (!atual && L.ordem.length) L.ordem.push(a.id);
+  guardar(); $('dApp').close(); desenhar();
+  salvo(era ? nome + ' atualizado' : nome + ' adicionado');
+  if (r && !estado[r.site]) consultar();
+  if (r && !a.icone && !a.cor) espiar(r.site).then(o => { // salvou antes de o ícone chegar
+    const x = o && o.icone && L.extras.find(x => x.id === a.id && !x.icone);
+    if (x) { x.icone = o.icone; guardar(); desenhar(); }
+  }).catch(() => {});
+};
+function novoId(nome, extras = L.extras) {
+  const s = nome.normalize('NFD').replace(/[^\w ]/g, '').trim().toLowerCase().replace(/\s+/g, '-') || 'app';
+  const tem = i => naBase(i) || extras.some(a => a.id === i);
+  let i = s, n = 2; while (tem(i)) i = s + '-' + n++;
+  return i;
+}
+function mover(p) {
+  const l = apps().map(a => a.id), i = l.indexOf(atual), j = i + p;
+  if (j < 0 || j >= l.length) return;
+  [l[i], l[j]] = [l[j], l[i]]; L.ordem = l; guardar(); desenhar();
+  $('bAntes').disabled = !j; $('bDepois').disabled = j === l.length - 1;
+  salvo(`Agora na posição ${j + 1} de ${l.length}`);
+}
+$('bAntes').onclick = () => mover(-1); $('bDepois').onclick = () => mover(1);
+$('bCopia').onclick = async () => { const u = endereco(apps().find(a => a.id === atual)); avisar(await copiar(u) ? 'Link copiado' : u); };
+$('bRem').onclick = () => {
+  const a = apps().find(x => x.id === atual), i = L.extras.findIndex(x => x.id === a.id), [extra] = i < 0 ? [] : L.extras.splice(i, 1);
+  if (naBase(a.id) && !L.removidos.includes(a.id)) L.removidos.push(a.id);
+  guardar(); $('dApp').close(); desenhar();
+  salvo(a.nome + ' removido', () => {
+    if (extra && !L.extras.some(x => x.id === a.id)) L.extras.splice(i, 0, extra);
+    L.removidos = L.removidos.filter(x => x !== a.id); guardar(); desenhar();
+  });
+};
+
+/* ---------- barra de baixo, ajuda e publicar ---------- */
+$('bAdd').onclick = () => abrirApp();
+$('bOrg').onclick = () => { reler(); org = !org; $('bOrg').setAttribute('aria-pressed', org); $('bOrg').lastChild.textContent = org ? 'Pronto' : 'Organizar'; desenhar(); };
+const AP = navigator.userAgent, MEU = /iPhone|iPad|iPod/.test(AP) || (/Macintosh/.test(AP) && navigator.maxTouchPoints > 1) ? 1 : /Android/.test(AP) ? 0 : 2;
+$('bAju').onclick = () => {
+  const t = [['Android', 'Com o app instalado pelo Chrome, o toque abre o app. Sem instalar, abre no navegador.'],
+    ['iPhone', 'O toque sempre abre no navegador, porque a Apple não deixa uma página abrir um app da Tela de Início. Para usar o instalado, toque no ícone dele.'],
+    ['Computador', 'No Chrome atualizado, o clique abre o app instalado. Se abrir uma aba, ligue a abertura de links nas configurações do app.']];
+  $('linhas').replaceChildren(...[MEU, ...[0, 1, 2].filter(i => i !== MEU)].map(i => {
+    const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+    d.className = 'lin' + (i === MEU ? ' meu' : ''); b.textContent = t[i][0] + (i === MEU ? ' (este aparelho)' : ''); p.textContent = t[i][1];
+    d.append(b, p); return d;
+  }));
+  zera = 0; $('bZera').textContent = 'Voltar à lista do GitHub';
+  $('dAju').showModal(); $('dAju').scrollTop = 0;
+};
+let convite;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('bInst').hidden = false; });
+addEventListener('appinstalled', () => { convite = null; $('bInst').hidden = true; });
+$('bInst').onclick = async () => { if (convite) { convite.prompt(); await convite.userChoice; convite = null; $('bInst').hidden = true; } };
+let zera = 0;
+$('bZera').onclick = () => {
+  if (!zera) { zera = Date.now(); $('bZera').textContent = 'Toque de novo para confirmar'; return; }
+  if (Date.now() - zera < 800) return; // toque duplo sem querer
+  const antes = L;
+  L = vazio(); guardar(); $('dAju').close(); desenhar();
+  salvo('Lista do GitHub de volta', () => { L = antes; guardar(); desenhar(); });
+};
+function textoLista() {
+  const linhas = apps().filter(a => !a.privado).map(a => {
+    const o = { id: a.id, nome: a.nome, repo: a.repo || '', site: a.site || '', icone: a.icone || '' };
+    if (a.cor) o.cor = a.cor;
+    return '  ' + JSON.stringify(o) + ',';
+  });
+  return `// LISTA DE APPS DA CENTRAL. A ordem aqui é a ordem na tela.\n// Este arquivo é público no GitHub: não ponha aqui telas de adm.\nconst APPS = [\n${linhas.join('\n')}\n];\n`;
+}
+$('bPub').onclick = () => {
+  reler();
+  const n = apps().filter(a => a.privado).length;
+  $('lista').value = textoLista();
+  $('nPub').textContent = n ? (n === 1 ? '1 app guardado só neste aparelho ficou de fora.' : n + ' apps guardados só neste aparelho ficaram de fora.') : '';
+  $('dAju').close(); $('dPub').showModal(); $('dPub').scrollTop = 0;
+};
+$('bLista').onclick = async () => avisar(await copiar($('lista').value, $('lista')) ? 'Lista copiada' : 'Selecione o texto acima e copie');
+
+relogio(); setInterval(relogio, 5000);
+desenhar(); consultar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
