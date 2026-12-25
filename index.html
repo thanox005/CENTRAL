@@ -365,10 +365,12 @@ async function consultar() {
     sinalizar();
   }));
 }
+// pede para guardar no aparelho o que estiver faltando para abrir sem internet
+const completar = () => { if (navigator.onLine !== false) navigator.serviceWorker?.ready.then(r => r.active?.postMessage('completar')).catch(() => {}); };
 const reconsultar = () => { if (document.visibilityState === 'visible' && Date.now() - ultima >= 3e5) consultar(); };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  relogio(); reconsultar();
+  relogio(); reconsultar(); completar();
   if (!arr && !document.querySelector('dialog[open]')) { reler(); desenhar(); }
 });
 addEventListener('online', consultar); setInterval(reconsultar, 6e4);
@@ -598,7 +600,7 @@ $('bLista').onclick = async () => avisar(await copiar($('lista').value, $('lista
 
 relogio(); setInterval(relogio, 5000);
 desenhar(); consultar();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(completar).catch(() => {});
 }
 </script>
 </body>
