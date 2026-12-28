@@ -14,4 +14,6 @@ const APPS = [
   { id: 'compras',   nome: 'COMPRAS',   repo: 'https://github.com/thanox005/COMPRAS',     site: '', icone: 'icones/compras.png' },
   { id: 'boleia',    nome: 'Boleia',    repo: 'https://github.com/thanox005/BOLEIA',      site: '', icone: 'icones/boleia.png' },
   { id: 'nutridiet', nome: 'NUTRIDIET', repo: 'https://github.com/thanox005/NUTRIDIET',   site: '', icone: 'icones/nutridiet.png' },
+  { id: 'vale-a-pena', nome: 'Vale a pena?', repo: 'https://github.com/thanox005/VALEAPENA', site: '', icone: 'icones/vale-a-pena.svg' },
+  { id: 'pedeai',    nome: 'Pedeaí',    repo: 'https://github.com/thanox005/pedeai',      site: '', icone: 'icones/pedeai.svg' },
 ];

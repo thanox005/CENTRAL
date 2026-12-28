@@ -77,6 +77,22 @@ input::placeholder{color:#a99fce}
 #aviso{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;align-items:center;width:max-content;max-width:calc(100% - 28px);padding:4px 16px;min-height:48px;border-radius:16px;background:#fff;color:#231747;font-size:15px;box-shadow:0 8px 30px rgba(15,8,40,.45)}
 #aviso[hidden],[hidden]{display:none!important}
 #aviso button{min-height:44px;padding:0 6px;border:0;background:none;color:#6a2fb5;font:inherit;font-weight:700;cursor:pointer}
+/* fora do ar desde quando (v4) */
+.desde{position:absolute;z-index:1;inset:0;display:grid;place-content:center;text-align:center;font:700 12px/1.25 system-ui,sans-serif;color:#fff}
+.queda{margin:0 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.09);font-size:15px}.queda b{display:block}
+.linq{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--suave);padding:4px 0}.linq b{color:#fff}
+/* vitrine (v4) */
+body.vit main,body.vit nav{display:none}
+#vitrine{max-width:640px;min-height:100vh;min-height:100dvh;margin:auto;padding:calc(40px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#vitrine h2{margin:0 0 24px;font-size:clamp(28px,8vw,40px);line-height:1.15;font-weight:600;text-align:center;text-shadow:0 1px 14px rgba(28,20,64,.6);overflow-wrap:anywhere}
+#vitrine ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#vitrine li a{display:flex;align-items:center;gap:16px;min-height:92px;padding:14px 16px;border-radius:24px;background:var(--vidro);border:1px solid var(--fio);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);color:#fff;text-decoration:none}
+#vitrine li a:active{background:rgba(255,255,255,.16)}
+#vitrine li b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#vitrine li p{margin:3px 0 0;font-size:16px;line-height:1.4;overflow-wrap:anywhere;text-shadow:0 1px 6px rgba(20,12,50,.6)}
+#vSai{align-self:center;margin-top:auto;min-height:44px;padding:22px 18px 6px;border:0;background:none;color:var(--suave);font:inherit;font-size:14px;cursor:pointer}
+#vLista{margin:14px 0 0;padding:0;list-style:none}#vLista li{padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
+#vLista .chave{margin:0;padding:6px 0;background:none;align-items:center;min-height:44px}#vLista .chave .ic{width:36px;height:36px;border-radius:10px;font-size:17px}
+@media(max-width:350px){nav button{font-size:12px}}
 @media(max-width:400px){.app{font-size:12px}}
 @media(max-width:350px){#grade{grid-template-columns:repeat(3,minmax(0,1fr))}.app{font-size:13px}}
 @media(max-height:560px){#hora{font-size:48px}header{padding-bottom:14px}main{padding-top:14px}}
@@ -137,12 +153,28 @@ ceu(new Date().getHours());
 <nav aria-label="Opções">
 <button id="bAdd"><svg class="t" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
 <button id="bOrg" aria-pressed="false"><svg class="t" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>Organizar</span></button>
+<button id="bVit"><svg class="t" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg>Vitrine</button>
 <button id="bAju"><svg class="t" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg>Ajuda</button>
 </nav>
+
+<section id="vitrine" aria-labelledby="vTit" hidden><h2 id="vTit"></h2><ul id="vApps"></ul><button id="vSai">Sair da vitrine</button></section>
+
+<dialog id="dVit" aria-labelledby="tVit">
+<div class="topo"><h2 id="tVit">Vitrine para clientes</h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="nota" style="margin-top:0">Uma tela limpa, só com os apps que você marcar e uma frase sobre cada um.</p>
+<label for="vNome">Título</label>
+<input type="text" id="vNome" maxlength="40" autocomplete="off" placeholder="Conheça meus apps">
+<ul id="vLista"></ul>
+<p class="nota ruim" id="nVit" role="alert" hidden></p>
+<button class="bt forte" id="vAbre">Mostrar a vitrine</button>
+<button class="bt" id="vLink">Copiar link para o cliente</button>
+<p class="nota">O link mostra a lista publicada no GitHub. Mudou a vitrine? Publique a lista (em Ajuda) antes de mandar.</p>
+</dialog>
 
 <dialog id="dApp" aria-labelledby="tApp">
 <form id="fApp" novalidate>
 <div class="topo"><span class="ic" id="pic"></span><h2 id="tApp"></h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="queda" id="queda" hidden></div>
 <label for="cLink">Link do repositório ou do site</label>
 <input type="text" id="cLink" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github.com/usuario/repositorio">
 <p class="nota" id="nLink" role="status"></p>
@@ -163,7 +195,8 @@ ceu(new Date().getHours());
 <dialog id="dAju" aria-labelledby="tAju">
 <div class="topo"><h2 id="tAju">Como os apps abrem</h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="linhas"></div>
-<div class="lin"><b>Sinais no ícone</b><p>Ponto dourado: o app mudou desde a última vez que você abriu por aqui. "!": a página está fora do ar.</p></div>
+<div class="lin"><b>Sinais no ícone</b><p>Ponto dourado: o app mudou desde a última vez que você abriu por aqui. "!": a página está fora do ar, com a hora em que a Central viu.</p></div>
+<div class="lin" id="linQ" hidden><b>Quedas recentes</b><div id="listaQ"></div></div>
 <button class="bt forte" id="bInst" hidden>Instalar a Central</button>
 <div class="lin"><b>Levar minha lista para todos os aparelhos</b><p>O que você muda aqui fica só neste aparelho até você publicar a lista no GitHub.</p><button class="bt" id="bPub">Publicar a lista</button></div>
 <div class="lin"><b>Recomeçar</b><p>Desfaz tudo o que você mudou neste aparelho, inclusive os apps guardados só aqui.</p><button class="bt fim" id="bZera">Voltar à lista do GitHub</button></div>
@@ -186,8 +219,9 @@ const CHAVE = 'central_v1';
 const CORES = ['#d6336c','#e8590c','#b7791f','#2b8a3e','#0b7285','#1c6dd0','#5b3fd6','#8a2fb0','#495057'];
 const LAPIS = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
 const texto = v => typeof v === 'string' ? v : '';
+const fraseOk = v => [...v.replace(/\s+/g, ' ').trim()].slice(0, 90).join('');
 const curto = v => [...v].slice(0, 24).join('');
-const limpo = a => a && texto(a.id) && texto(a.nome).trim() ? { id: a.id, nome: a.nome, repo: texto(a.repo), site: texto(a.site), icone: texto(a.icone), ...(texto(a.cor) && { cor: a.cor }) } : null;
+const limpo = a => a && texto(a.id) && texto(a.nome).trim() ? { id: a.id, nome: a.nome, repo: texto(a.repo), site: texto(a.site), icone: texto(a.icone), ...(texto(a.cor) && { cor: a.cor }), ...(texto(a.frase).trim() && { frase: fraseOk(a.frase) }), ...(a.vitrine === true && { vitrine: true }) } : null;
 const base = (typeof APPS !== 'undefined' && Array.isArray(APPS) ? APPS : []).map(limpo).filter(Boolean);
 base.forEach((a, i) => { const id = a.id; for (let n = 2; base.findIndex(b => b.id === a.id) < i; n++) a.id = id + '-' + n; }); // linha copiada sem trocar o id
 const erroLista = typeof APPS === 'undefined';
@@ -221,13 +255,14 @@ const endereco = a => (lerLink(a.site) || lerLink(a.repo) || {}).site || '';
 const imagemOk = s => /^(https:\/\/|data:image\/|[\w./-]+$)/.test(s || '') ? s : '';
 
 /* ---------- o que foi mudado neste aparelho ---------- */
-const vazio = () => ({ ordem: [], extras: [], edicoes: {}, removidos: [], ids: base.map(a => a.id) });
+const vazio = () => ({ titulo: '', ordem: [], extras: [], edicoes: {}, removidos: [], ids: base.map(a => a.id) });
 const naBase = id => base.find(a => a.id === id);
 function carregar() {
   const n = vazio(); let g;
   try { g = JSON.parse(localStorage.getItem(CHAVE)); } catch {}
   if (!g || typeof g !== 'object') return n;
   const ids = l => Array.isArray(l) ? l.filter(texto) : [], antes = ids(g.ids);
+  n.titulo = [...texto(g.titulo)].slice(0, 40).join('');
   n.ordem = ids(g.ordem); n.removidos = ids(g.removidos);
   for (const x of Array.isArray(g.extras) ? g.extras : []) {
     const a = limpo(x);
@@ -243,7 +278,8 @@ function carregar() {
   n.removidos = n.removidos.filter(naBase);
   n.extras = n.extras.filter(a => {
     const b = naBase(a.id), url = endereco(a);
-    if (!a.privado && url && base.some(x => endereco(x) === url)) return false; // já foi publicado
+    const pub = !a.privado && url && base.find(x => endereco(x) === url);
+    if (pub) { n.ordem = n.ordem.map(i => i === a.id ? pub.id : i); return false; } // já foi publicado: fica no mesmo lugar
     if (b && !a.deBase) { // outro app com o mesmo nome interno
       if (a.privado && endereco(b) === url) a.deBase = true;
       else { const novo = novoId(a.nome, n.extras); n.ordem = n.ordem.map(i => i === a.id ? novo : i); a.id = novo; }
@@ -270,7 +306,7 @@ function apps() {
 }
 
 /* ---------- tela ---------- */
-let org = false;
+let org = false, vit = ''; // vit: 'dono' mostrando neste aparelho, 'cliente' quem abriu pelo link
 const corDe = a => CORES.includes(a.cor) ? a.cor : CORES[[...a.nome].reduce((s, c) => s + c.codePointAt(0), 0) % CORES.length];
 function icone(el, a) {
   el.replaceChildren();
@@ -339,23 +375,48 @@ function abriu(url) {
 function sinalizar() {
   for (const el of document.querySelectorAll('#grade a.app')) {
     const url = el.getAttribute('href'), e = estado[url] || {}, novo = !e.fora && maisNova(e.marca, visto[url]);
-    el.querySelector('.ponto')?.remove(); el.classList.toggle('fora', !!e.fora); el.removeAttribute('aria-label');
+    el.querySelectorAll('.ponto,.desde').forEach(x => x.remove()); el.classList.toggle('fora', !!e.fora); el.removeAttribute('aria-label');
     if (!e.fora && !novo) continue;
-    el.firstChild.insertAdjacentHTML('beforeend', e.fora ? '<i class="ponto cai">!</i>' : '<i class="ponto"></i>');
-    el.setAttribute('aria-label', el.lastChild.textContent + (e.fora ? ', fora do ar' : ', atualizado'));
+    const q = quedas[url], desde = e.fora && q && q.caiu ? diaH(q.caiu) : null;
+    el.firstChild.insertAdjacentHTML('beforeend', e.fora ? '<i class="ponto cai">!</i>' + (desde ? `<i class="desde">desde<br>${desde.curto}</i>` : '') : '<i class="ponto"></i>');
+    el.setAttribute('aria-label', el.lastChild.textContent + (e.fora ? ', fora do ar' + (desde ? ' desde ' + desde.longo : '') : ', atualizado'));
   }
 }
+/* ---------- fora do ar desde quando (v4) ----------
+   { endereço: { ok: última vez no ar, caiu: quando a Central viu a queda, hist: [[ok, caiu, voltou]] } }. Sem internet não conta como queda. */
+const QUEDAS = 'central_v1_quedas';
+let quedas = {};
+const hora = x => Number.isFinite(x) && x > 0 ? x : 0;
+function lerQuedas() {
+  try {
+    const g = JSON.parse(localStorage.getItem(QUEDAS)); if (!g || typeof g !== 'object') return;
+    quedas = Object.fromEntries(Object.entries(g).filter(x => x[1] && typeof x[1] === 'object').map(([u, q]) => [u, { ok: hora(q.ok), caiu: hora(q.caiu), hist: (Array.isArray(q.hist) ? q.hist : []).filter(h => Array.isArray(h) && hora(h[1]) && hora(h[2])).slice(-5) }]));
+  } catch {}
+}
+const gravarQuedas = () => { try { localStorage.setItem(QUEDAS, JSON.stringify(quedas)); } catch {} };
+const diaH = t => { const d = new Date(t), h = new Date(), o = new Date(h - 864e5), hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), dd = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); return d.toDateString() === h.toDateString() ? { curto: hm, longo: 'hoje, ' + hm } : { curto: dd, longo: (d.toDateString() === o.toDateString() ? 'ontem' : dd) + ', ' + hm }; };
+const tempo = ms => { const m = Math.max(1, Math.round(ms / 6e4)); return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : Math.floor(m / 1440) === 1 ? '1 dia' : Math.floor(m / 1440) + ' dias'; };
+function anotar(url, caiu) { // devolve a queda que terminou agora, se houve
+  const q = quedas[url] ||= { ok: 0, caiu: 0, hist: [] }, agora = Date.now();
+  if (caiu) { if (!q.caiu) q.caiu = agora; return null; }
+  let fim = null;
+  if (q.caiu) { fim = [q.ok, q.caiu, agora]; q.hist = [...q.hist, fim].slice(-5); q.caiu = 0; }
+  q.ok = agora; return fim;
+}
+lerQuedas();
 async function consultar() {
   if (navigator.onLine === false) return;
   const inicio = ultima = Date.now(), urls = apps().map(endereco).filter(Boolean);
   lerVisto();
   const velhos = erroLista ? [] : Object.keys(visto).filter(u => !urls.includes(u));
   if (velhos.length) { for (const u of velhos) delete visto[u]; gravarVisto(); }
+  const voltou = [], fuiu = [];
   await Promise.all(urls.filter(u => new URL(u).origin === location.origin).map(async url => {
     let r, m;
     try { r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); m = r.ok && (r.headers.get('last-modified') || r.headers.get('etag')); } catch {}
     const e = estado[url] ||= {};
     e.fora = !!r && r.status === 404;
+    if (r && (r.ok || e.fora)) fuiu.push([url, e.fora]);
     // primeira vez, ou aberto enquanto a resposta vinha: já conta como visto
     if (m) {
       e.marca = m;
@@ -364,6 +425,15 @@ async function consultar() {
     }
     sinalizar();
   }));
+  lerQuedas(); // outra aba pode ter anotado enquanto a resposta vinha
+  if (!erroLista) for (const u in quedas) if (!urls.includes(u)) delete quedas[u];
+  for (const [u, caiu] of fuiu) { const f = anotar(u, caiu); if (f) voltou.push([u, f]); }
+  gravarQuedas(); sinalizar();
+  if (vit) return verVitrine();
+  if (voltou.length && !document.querySelector('dialog[open]')) {
+    const n = u => (apps().find(a => endereco(a) === u) || { nome: 'O app' }).nome;
+    avisar(voltou.length === 1 ? `${n(voltou[0][0])} voltou ao ar. Ficou fora por cerca de ${tempo(voltou[0][1][2] - voltou[0][1][1])}.` : voltou.length + ' apps voltaram ao ar.', null, 9000);
+  }
 }
 // pede para guardar no aparelho o que estiver faltando para abrir sem internet
 const completar = () => { if (navigator.onLine !== false) navigator.serviceWorker?.ready.then(r => r.active?.postMessage('completar')).catch(() => {}); };
@@ -402,13 +472,13 @@ $('grade').addEventListener('click', e => { if (Date.now() - soltou < 350) { e.p
 
 /* ---------- avisos e janelas ---------- */
 let relAviso;
-function avisar(txt, desfaz) {
+function avisar(txt, desfaz, dura) {
   const [s, b] = $('aviso').children;
   // com uma janela aberta, o aviso precisa ficar dentro dela para aparecer por cima
   (document.querySelector('dialog[open]') || document.body).append($('aviso'));
   s.textContent = txt; b.hidden = !desfaz; b.onclick = () => { desfaz(); $('aviso').hidden = true; };
   $('aviso').hidden = false; clearTimeout(relAviso);
-  relAviso = setTimeout(() => { $('aviso').hidden = true; }, desfaz ? 7000 : 3500);
+  relAviso = setTimeout(() => { $('aviso').hidden = true; }, dura || (desfaz ? 7000 : 3500));
 }
 const salvo = (txt, desfaz) => avisar(podeGuardar ? txt : 'Este navegador não deixou guardar. A mudança some ao fechar.', desfaz);
 const fora = (d, e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
@@ -440,6 +510,9 @@ function abrirApp(id) {
     $('bCopia').disabled = !endereco(a);
     $('bRepo').hidden = !r; if (r) $('bRepo').href = r;
   }
+  const qd = a && quedas[endereco(a)], foi = qd && qd.hist.at(-1), cai = qd && qd.caiu; $('queda').hidden = !cai && !foi;
+  if (cai) $('queda').innerHTML = `<b>Fora do ar desde ${diaH(cai).longo}</b>${qd.ok ? 'Última vez no ar: ' + diaH(qd.ok).longo + '.' : 'A Central ainda não tinha visto este app no ar.'}`;
+  else if (foi) $('queda').innerHTML = `<b>No ar</b>Última queda: ${diaH(foi[1]).longo}. Voltou: ${diaH(foi[2]).longo}.`;
   mostrarLink(a && !endereco(a) ? 'Falta o link deste app. Cole aqui o link do repositório.' : '');
   pintar();
   $('dApp').showModal(); $('dApp').scrollTop = 0;
@@ -513,6 +586,8 @@ $('fApp').onsubmit = e => {
   if (era && txt === (era.site || era.repo || '')) { a.repo = era.repo || ''; a.site = era.site || ''; }
   else if (r) { a.repo = r.repo; a.site = r.repo && !r.pag ? '' : r.site; }
   if (CORES.includes(rasc.cor)) a.cor = rasc.cor;
+  if (era && era.frase) a.frase = era.frase;
+  if (era && era.vitrine && !a.privado) a.vitrine = true; // tela de adm nunca vai para a vitrine
   if (saiuDoPrivado) { L.extras.find(x => x.id === atual).id = a.id; L.ordem = L.ordem.map(i => i === atual ? a.id : i); }
   const b = naBase(a.id), antes = L.extras.findIndex(x => x.id === a.id);
   a.deBase = !!b; L.removidos = L.removidos.filter(i => i !== a.id);
@@ -567,6 +642,8 @@ $('bAju').onclick = () => {
     d.append(b, p); return d;
   }));
   zera = 0; $('bZera').textContent = 'Voltar à lista do GitHub';
+  const nomes = apps(), lq = Object.entries(quedas).flatMap(([u, q]) => [...q.hist, ...(q.caiu ? [[q.ok, q.caiu, 0]] : [])].map(h => [u, h])).sort((a, b) => b[1][1] - a[1][1]).slice(0, 5); $('linQ').hidden = !lq.length;
+  $('listaQ').replaceChildren(...lq.map(([u, h]) => { const d = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span'); d.className = 'linq'; b.textContent = (nomes.find(a => endereco(a) === u) || { nome: '?' }).nome; t.textContent = diaH(h[1]).longo + (h[2] ? ', ' + tempo(h[2] - h[1]) : ', ainda fora'); d.append(b, t); return d; }));
   $('dAju').showModal(); $('dAju').scrollTop = 0;
 };
 let convite;
@@ -585,9 +662,11 @@ function textoLista() {
   const linhas = apps().filter(a => !a.privado).map(a => {
     const o = { id: a.id, nome: a.nome, repo: a.repo || '', site: a.site || '', icone: a.icone || '' };
     if (a.cor) o.cor = a.cor;
+    if (a.frase) o.frase = a.frase;
+    if (a.vitrine) o.vitrine = true;
     return '  ' + JSON.stringify(o) + ',';
   });
-  return `// LISTA DE APPS DA CENTRAL. A ordem aqui é a ordem na tela.\n// Este arquivo é público no GitHub: não ponha aqui telas de adm.\nconst APPS = [\n${linhas.join('\n')}\n];\n`;
+  return `// LISTA DE APPS DA CENTRAL. A ordem aqui é a ordem na tela.\n// Este arquivo é público no GitHub: não ponha aqui telas de adm.\nconst APPS = [\n${linhas.join('\n')}\n];\n// Título da vitrine, a tela para mostrar a clientes.\nconst VITRINE = ${JSON.stringify(titulo())};\n`;
 }
 $('bPub').onclick = () => {
   reler();
@@ -598,6 +677,60 @@ $('bPub').onclick = () => {
 };
 $('bLista').onclick = async () => avisar(await copiar($('lista').value, $('lista')) ? 'Lista copiada' : 'Selecione o texto acima e copie');
 
+/* ---------- vitrine: a tela para mostrar a clientes (v4) ---------- */
+const FRASES = { bolao: 'Bolão do Brasileirão com palpites e ranking', profit: 'Diário alimentar com meta de calorias', rhcontrol: 'Ponto e horas extras da equipe pelo celular', carne: 'Carnê digital para a loja e o cliente', memoria: 'Jogo da memória para crianças', gestorxp: 'Controle de contas a pagar e receber', 'vale-a-pena': 'Mostra se a corrida do motoboy dá lucro', pedeai: 'Cardápio digital com pedidos no WhatsApp' };
+const titulo = () => L.titulo || (typeof VITRINE === 'string' ? [...VITRINE].slice(0, 40).join('').trim() : '') || 'Conheça meus apps';
+const naVitrine = () => apps().filter(a => a.vitrine && !a.privado && endereco(a));
+function verVitrine() { // app fora do ar não aparece para o cliente
+  const l = naVitrine().filter(a => !(estado[endereco(a)] || {}).fora);
+  $('vTit').textContent = titulo();
+  $('vApps').replaceChildren(...l.map(a => {
+    const li = document.createElement('li'), el = document.createElement('a'), ic = document.createElement('span'), d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+    el.href = endereco(a); el.target = '_blank'; el.rel = 'noopener'; ic.className = 'ic'; icone(ic, a); b.textContent = a.nome; p.textContent = a.frase || ''; d.append(b, ...(a.frase ? [p] : [])); el.append(ic, d); li.append(el); return li;
+  }));
+  if (!l.length) { const li = document.createElement('li'); li.id = 'vazio'; li.textContent = 'Nenhum app para mostrar agora.'; $('vApps').append(li); }
+}
+function entrarVitrine(cliente) {
+  vit = cliente ? 'cliente' : 'dono'; org = false; $('aviso').hidden = true; verVitrine();
+  document.body.classList.add('vit'); $('vitrine').hidden = false; $('vSai').hidden = !!cliente; scrollTo(0, 0);
+  if (!cliente) try { history.pushState({ vit: 1 }, ''); } catch {}
+}
+function sairVitrine() { vit = ''; document.body.classList.remove('vit'); $('vitrine').hidden = true; desenhar(); $('bVit').focus(); }
+$('vSai').onclick = () => { if (history.state && history.state.vit) history.back(); else sairVitrine(); };
+addEventListener('popstate', () => { if (vit === 'dono') sairVitrine(); });
+$('bVit').onclick = () => {
+  reler(); $('nVit').hidden = true; $('vNome').value = L.titulo || (titulo() === 'Conheça meus apps' ? '' : titulo());
+  $('vLista').replaceChildren(...apps().filter(a => !a.privado && endereco(a)).map(a => {
+    const li = document.createElement('li'), lab = document.createElement('label'), c = document.createElement('input'), ic = document.createElement('span'), n = document.createElement('b'), f = document.createElement('input');
+    lab.className = 'chave'; c.type = 'checkbox'; c.checked = !!a.vitrine; c.dataset.id = a.id; ic.className = 'ic'; icone(ic, a); n.textContent = a.nome + ((estado[endereco(a)] || {}).fora ? ' (fora do ar: não aparece)' : ''); lab.append(c, ic, n);
+    f.type = 'text'; f.maxLength = 90; f.value = a.frase || FRASES[a.id] || ''; f.placeholder = 'Uma frase sobre o app'; f.setAttribute('aria-label', 'Frase do ' + a.nome); f.hidden = !c.checked; c.onchange = () => { f.hidden = !c.checked; $('nVit').hidden = true; if (c.checked && !f.value) f.focus(); };
+    li.append(lab, f); return li;
+  }));
+  $('dVit').showModal(); $('dVit').scrollTop = 0;
+};
+function guardarVitrine() { // cada app só é regravado se mudou
+  reler(); let n = 0;
+  L.titulo = $('vNome').value.replace(/\s+/g, ' ').trim();
+  for (const c of $('vLista').querySelectorAll('input[type=checkbox]')) {
+    const a = apps().find(x => x.id === c.dataset.id); if (!a) continue;
+    const f = fraseOk(c.closest('li').querySelector('input[type=text]').value), novo = { ...a }; delete novo.vitrine; delete novo.frase;
+    if (c.checked) { novo.vitrine = true; n++; if (f) novo.frase = f; } else if (a.frase) novo.frase = a.frase;
+    if (JSON.stringify(limpo(novo)) === JSON.stringify(limpo(a))) continue;
+    const b = naBase(a.id), i = L.extras.findIndex(x => x.id === a.id);
+    if (i >= 0) L.extras[i] = { ...novo, privado: !!L.extras[i].privado, deBase: !!L.extras[i].deBase };
+    else if (b) { if (JSON.stringify(limpo(novo)) === JSON.stringify(b)) delete L.edicoes[a.id]; else L.edicoes[a.id] = { de: JSON.stringify(b), para: limpo(novo) }; }
+  }
+  guardar(); desenhar(); return n;
+}
+const falta = () => { $('nVit').textContent = 'Marque pelo menos um app.'; $('nVit').hidden = false; $('nVit').scrollIntoView({ block: 'nearest' }); };
+$('vAbre').onclick = () => { if (!guardarVitrine()) return falta(); $('dVit').close(); entrarVitrine(); };
+$('dVit').addEventListener('close', () => { if (!vit && $('vLista').children.length) guardarVitrine(); });
+$('vLink').onclick = async () => {
+  if (!guardarVitrine()) return falta();
+  const u = location.origin + location.pathname.replace(/index\.html$/, '') + '#vitrine', sem = naVitrine().some(a => { const b = naBase(a.id); return !b || !b.vitrine || b.frase !== a.frase; }) || base.some(b => b.vitrine && !naVitrine().some(a => a.id === b.id)) || titulo() !== (typeof VITRINE === 'string' && VITRINE.trim() || 'Conheça meus apps');
+  avisar((await copiar(u) ? 'Link copiado.' : u) + (sem ? ' Publique a lista antes de mandar.' : ''), null, sem ? 7000 : 0);
+};
+if (location.hash === '#vitrine') entrarVitrine(true);
 relogio(); setInterval(relogio, 5000);
 desenhar(); consultar();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(completar).catch(() => {});
