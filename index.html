@@ -92,6 +92,19 @@ body.vit main,body.vit nav{display:none}
 #vSai{align-self:center;margin-top:auto;min-height:44px;padding:22px 18px 6px;border:0;background:none;color:var(--suave);font:inherit;font-size:14px;cursor:pointer}
 #vLista{margin:14px 0 0;padding:0;list-style:none}#vLista li{padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
 #vLista .chave{margin:0;padding:6px 0;background:none;align-items:center;min-height:44px}#vLista .chave .ic{width:36px;height:36px;border-radius:10px;font-size:17px}
+/* apps novos e novidades (v5) */
+#bNov{align-self:center;display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;margin:-6px 0 14px;padding:8px 18px;border:1px solid var(--fio);border-radius:22px;background:var(--vidro);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff;font:inherit;font-size:15px;line-height:1.25;cursor:pointer}
+#bNov:active{background:rgba(255,255,255,.16)}
+#bNov i{flex:none;width:9px;height:9px;border-radius:50%;background:#a8efc4}#bNov.tem{font-weight:700}#bNov.tem i{background:var(--sol)}#bNov.ruim i{background:#cfc6e6}
+.novo{position:absolute;z-index:1;right:-9px;top:-8px;padding:3px 7px;border-radius:10px;background:var(--sol);color:#33205a;font:800 11px/1.2 system-ui,sans-serif;box-shadow:0 2px 6px rgba(15,8,40,.4)}
+#dNov h3{margin:22px 0 4px;font-size:16px;color:var(--sol)}
+#dNov ul{list-style:none;margin:0;padding:0}
+#dNov li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
+#dNov li:first-child{border-top:0}
+#dNov .ic{width:40px;height:40px;border-radius:11px;font-size:19px}
+#dNov .tx{flex:1 1 130px}#dNov .tx b{display:block;line-height:1.3;overflow-wrap:anywhere}#dNov .tx small{display:block;font-size:14px;line-height:1.4;color:var(--suave)}
+#dNov .ac{display:flex;gap:8px}#dNov .ac .bt{width:auto;min-height:44px;margin:0;padding:6px 14px;font-size:15px}
+#dNov li .mud{color:var(--sol);font-weight:600}
 @media(max-width:350px){nav button{font-size:12px}}
 @media(max-width:400px){.app{font-size:12px}}
 @media(max-width:350px){#grade{grid-template-columns:repeat(3,minmax(0,1fr))}.app{font-size:13px}}
@@ -147,6 +160,7 @@ ceu(new Date().getHours());
 <main>
 <h1>Central de apps</h1>
 <header><div id="hora">--:--</div><div id="data"></div></header>
+<button id="bNov" hidden><i></i><span></span></button>
 <p id="faixa" hidden>Toque em um app para editar ou arraste o ícone para mudar a ordem.</p>
 <ul id="grade"></ul>
 </main>
@@ -171,9 +185,19 @@ ceu(new Date().getHours());
 <p class="nota">O link mostra a lista publicada no GitHub. Mudou a vitrine? Publique a lista (em Ajuda) antes de mandar.</p>
 </dialog>
 
+<dialog id="dNov" aria-labelledby="tNov">
+<div class="topo"><h2 id="tNov">Novidades</h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="nota" id="nvSit" role="status" style="margin-top:0"></p>
+<div id="nvNovos"></div>
+<div id="nvTodos"></div>
+<div id="nvFora"></div>
+<button class="bt" id="nvJa">Conferir agora</button>
+</dialog>
+
 <dialog id="dApp" aria-labelledby="tApp">
 <form id="fApp" novalidate>
 <div class="topo"><span class="ic" id="pic"></span><h2 id="tApp"></h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="nota" id="dataApp" style="margin:0 0 6px" hidden></p>
 <div class="queda" id="queda" hidden></div>
 <label for="cLink">Link do repositório ou do site</label>
 <input type="text" id="cLink" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github.com/usuario/repositorio">
@@ -195,11 +219,12 @@ ceu(new Date().getHours());
 <dialog id="dAju" aria-labelledby="tAju">
 <div class="topo"><h2 id="tAju">Como os apps abrem</h2><button type="button" class="x" data-fecha aria-label="Fechar"><svg class="t" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="linhas"></div>
+<div class="lin"><b>Apps novos entram sozinhos</b><p>A Central confere o seu GitHub quando você abre. App novo publicado aparece com a etiqueta "novo", no fim da lista. Ele nunca entra sozinho na vitrine dos clientes. Para esconder um, toque em Novidades, em cima dos ícones.</p></div>
 <div class="lin"><b>Sinais no ícone</b><p>Ponto dourado: o app mudou desde a última vez que você abriu por aqui. "!": a página está fora do ar, com a hora em que a Central viu.</p></div>
 <div class="lin" id="linQ" hidden><b>Quedas recentes</b><div id="listaQ"></div></div>
 <button class="bt forte" id="bInst" hidden>Instalar a Central</button>
 <div class="lin"><b>Levar minha lista para todos os aparelhos</b><p>O que você muda aqui fica só neste aparelho até você publicar a lista no GitHub.</p><button class="bt" id="bPub">Publicar a lista</button></div>
-<div class="lin"><b>Recomeçar</b><p>Desfaz tudo o que você mudou neste aparelho, inclusive os apps guardados só aqui.</p><button class="bt fim" id="bZera">Voltar à lista do GitHub</button></div>
+<div class="lin"><b>Recomeçar</b><p>Desfaz tudo o que você mudou neste aparelho, inclusive os apps guardados e os escondidos só aqui.</p><button class="bt fim" id="bZera">Voltar à lista do GitHub</button></div>
 </dialog>
 
 <dialog id="dPub" aria-labelledby="tPub">
@@ -255,7 +280,7 @@ const endereco = a => (lerLink(a.site) || lerLink(a.repo) || {}).site || '';
 const imagemOk = s => /^(https:\/\/|data:image\/|[\w./-]+$)/.test(s || '') ? s : '';
 
 /* ---------- o que foi mudado neste aparelho ---------- */
-const vazio = () => ({ titulo: '', ordem: [], extras: [], edicoes: {}, removidos: [], ids: base.map(a => a.id) });
+const vazio = () => ({ titulo: '', ordem: [], extras: [], edicoes: {}, removidos: [], escondidos: [], ids: base.map(a => a.id) });
 const naBase = id => base.find(a => a.id === id);
 function carregar() {
   const n = vazio(); let g;
@@ -263,7 +288,7 @@ function carregar() {
   if (!g || typeof g !== 'object') return n;
   const ids = l => Array.isArray(l) ? l.filter(texto) : [], antes = ids(g.ids);
   n.titulo = [...texto(g.titulo)].slice(0, 40).join('');
-  n.ordem = ids(g.ordem); n.removidos = ids(g.removidos);
+  n.ordem = ids(g.ordem); n.removidos = ids(g.removidos); n.escondidos = [...new Set(ids(g.escondidos).map(x => x.toLowerCase()))];
   for (const x of Array.isArray(g.extras) ? g.extras : []) {
     const a = limpo(x);
     if (a && !n.extras.some(e => e.id === a.id)) n.extras.push(Object.assign(a, { privado: x.privado === true, deBase: x.deBase === true }));
@@ -295,12 +320,145 @@ function guardar() { try { localStorage.setItem(CHAVE, JSON.stringify(L)); podeG
 try { if (localStorage.getItem(CHAVE) && !erroLista) guardar(); } catch {} // já grava a arrumação feita ao carregar
 // a Central pode estar aberta em outra aba: vale sempre o que foi guardado por último
 function reler() { if (podeGuardar) L = carregar(); }
-addEventListener('storage', e => { if (e.key === CHAVE || e.key === null) { reler(); if (!arr) desenhar(); } });
+addEventListener('storage', e => { if (e.key === GIT) lerGit(); if (e.key === CHAVE || e.key === GIT || e.key === null) { reler(); if (!arr) desenhar(); } });
+
+/* ---------- apps novos: a Central pergunta ao GitHub (v5) ----------
+   A lista pública de repositórios não precisa de senha nem de chave. Fica guardada aqui para valer sem internet.
+   { em: última conferência, espera: até quando o GitHub pediu para esperar, repos: [{nome, mudou, criado}], info: { repo: {nome, icone} }, lidos: [repo] } */
+const GIT = 'central_v1_github', PAUSA = 6e5;
+const FORA = ['central', 'ocfast', 'catalogo', 'oncamento', 'ads', 'ads-lab', 'bolaofctestes', 'profittestes', 'profit3.7', 'p2p']; // só vale se o apps.js não tiver a lista IGNORAR
+const IGN = (typeof IGNORAR !== 'undefined' && Array.isArray(IGNORAR) ? IGNORAR : FORA).filter(x => texto(x)).map(x => x.trim());
+const ignorado = k => IGN.some(x => x.toLowerCase() === k);
+const DONO = (/^([a-z\d-]+)\.github\.io$/.exec(location.hostname) || [])[1] || (base.map(a => (lerLink(a.repo) || {}).repo).find(Boolean) || '').split('/')[3]?.toLowerCase() || '';
+const nomeRepo = v => typeof v === 'string' && /^[\w.-]{1,100}$/.test(v) && !/^\.+$/.test(v) && !/\.git(hub\.io)?$/i.test(v);
+const deTeste = v => /(^|[-_.])teste?s?([-_.\d]|$)|testes?$/i.test(v);
+const doRepo = nome => ({ repo: `https://github.com/${DONO}/${nome}`, url: `https://${DONO}.github.io/${nome}/` });
+// em qual repositório dele o endereço mora; "raiz" diz se é a página principal
+function moradia(url) {
+  try { const u = new URL(url), p = u.pathname.split('/').filter(Boolean); if (u.hostname === DONO + '.github.io' && p[0]) return { k: p[0].toLowerCase(), raiz: p.length === 1 }; } catch {}
+  return { k: '', raiz: false };
+}
+let git = { em: 0, espera: 0, repos: [], info: {}, lidos: [] }, gitErro = '', conferindo = false;
+function lerGit() {
+  let g; try { g = JSON.parse(localStorage.getItem(GIT)); } catch {}
+  if (!g || typeof g !== 'object') return;
+  const n = { em: Math.min(hora(g.em), Date.now()), espera: Math.min(hora(g.espera), Date.now() + 36e5), repos: [], info: {}, lidos: (Array.isArray(g.lidos) ? g.lidos : []).filter(nomeRepo) };
+  for (const x of Array.isArray(g.repos) ? g.repos : []) if (x && nomeRepo(x.nome)) n.repos.push({ nome: x.nome, mudou: hora(x.mudou), criado: hora(x.criado) });
+  if (g.info && typeof g.info === 'object') for (const x of n.repos) { const i = Object.hasOwn(g.info, x.nome) && g.info[x.nome]; if (i && typeof i === 'object') n.info[x.nome] = { nome: curto(texto(i.nome)), icone: imagemOk(texto(i.icone)) }; }
+  git = n;
+}
+const gravarGit = () => { try { localStorage.setItem(GIT, JSON.stringify(git)); } catch {} };
+// repositórios publicados que ainda não estão na Central
+function candidatos() {
+  if (erroLista || !DONO || vit === 'cliente') return [];
+  const tem = new Set([moradia(location.href).k]);
+  for (const a of [...base, ...Object.values(L.edicoes).map(e => e.para)]) for (const x of [a.repo, a.site]) tem.add(moradia((lerLink(x) || {}).site).k);
+  for (const a of L.extras) { const m = moradia(endereco(a)); if (!a.privado || m.raiz) tem.add(m.k); } // guardar a tela de adm não esconde o app
+  return git.repos.filter(x => { const k = x.nome.toLowerCase(); return !tem.has(k) && !ignorado(k); }).sort((a, b) => a.criado - b.criado);
+}
+const segurado = x => L.escondidos.includes(x.nome.toLowerCase()) || deTeste(x.nome);
+const comoApp = x => { const i = git.info[x.nome] || {}; return { id: 'gh-' + x.nome.toLowerCase(), nome: (i.nome || '').trim() || curto(x.nome), repo: doRepo(x.nome).repo, site: '', icone: i.icone || '', auto: x.nome }; };
+const achados = () => candidatos().filter(x => !segurado(x) && git.info[x.nome]).map(comoApp);
+const novato = a => !!a.auto && !git.lidos.includes(a.auto);
+// quando o app mudou: a data que a página informa ou, sem ela, a do GitHub
+function mudouEm(a) {
+  const u = endereco(a), m = (estado[u] || {}).marca, k = moradia(u).k;
+  return /GMT$/.test(m || '') && Date.parse(m) || (k && (git.repos.find(x => x.nome.toLowerCase() === k) || {}).mudou) || 0;
+}
+async function conferir(ja) {
+  if (vit === 'cliente' || erroLista || !DONO || conferindo) return;
+  lerGit();
+  if (navigator.onLine === false) { gitErro = 'net'; return novidades(); }
+  if (Date.now() < git.espera) { gitErro = 'limite'; return novidades(); }
+  if (Date.now() - git.em < (ja ? 3e4 : PAUSA)) { gitErro = ''; return novidades(); }
+  conferindo = true; gitErro = ''; novidades();
+  const antes = new Set(achados().map(a => a.id));
+  try {
+    const para = new AbortController(), t = setTimeout(() => para.abort(), 12000);
+    let r, l;
+    try { r = await fetch(`https://api.github.com/users/${DONO}/repos?per_page=100&sort=pushed`, { credentials: 'omit', signal: para.signal, headers: { Accept: 'application/vnd.github+json' } }); if (r.ok) l = await r.json(); } finally { clearTimeout(t); }
+    if (r.status === 403 || r.status === 429) {
+      const volta = Number(r.headers.get('x-ratelimit-reset')) * 1000 || 0;
+      git.espera = Math.min(Math.max(volta, Date.now() + 6e4), Date.now() + 36e5); gravarGit(); throw 'limite';
+    }
+    if (!r.ok || !Array.isArray(l) || !l.length) throw 'fora';
+    const novos = l.filter(x => x && nomeRepo(x.name) && x.has_pages === true && !x.fork && !x.archived && !x.private).map(x => ({ nome: x.name, mudou: hora(Date.parse(x.pushed_at)), criado: hora(Date.parse(x.created_at)) }));
+    // com 100 ou mais, os mais parados ficam em outra página: mantém o que já conhecia
+    git.repos = l.length < 100 ? novos : [...novos, ...git.repos.filter(x => !l.some(y => y && y.name === x.nome))];
+    git.em = Date.now(); git.espera = 0;
+    for (const n in git.info) if (!git.repos.some(x => x.nome === n)) delete git.info[n];
+    // nome e ícone vêm do próprio app; sem página no ar, ele ainda não entra
+    await Promise.all(candidatos().filter(x => !segurado(x)).map(async x => {
+      let o; try { o = await espiar(doRepo(x.nome).url); } catch { return; }
+      if (o && o.falta) return;
+      git.info[x.nome] = o ? { nome: curto(texto(o.nome)), icone: imagemOk(texto(o.icone)) } : { nome: '', icone: '' };
+    }));
+    gravarGit();
+  } catch (e) { gitErro = e === 'limite' ? 'limite' : navigator.onLine === false ? 'net' : 'fora'; }
+  conferindo = false; reler();
+  if (vit === 'dono') return;
+  if (!arr) desenhar(); novidades();
+  const entrou = achados().filter(a => !antes.has(a.id) && novato(a));
+  if (!entrou.length) return;
+  consultar();
+  if (!document.querySelector('dialog[open]')) avisar(entrou.length === 1 ? entrou[0].nome + ' entrou na Central.' : entrou.length + ' apps novos entraram na Central.', null, 6000);
+}
+// botão em cima dos ícones
+function novidades() {
+  const b = $('bNov'), l = apps(), n = l.filter(novato).length, m = l.filter(a => !novato(a) && mudou(endereco(a))).length, h = git.em ? diaH(git.em).curto : '';
+  b.hidden = erroLista || !DONO || !l.length && !git.repos.length;
+  const p = [n && (n === 1 ? '1 app novo' : n + ' apps novos'), m && (m === 1 ? '1 atualizado' : m + ' atualizados')].filter(Boolean).join(' · ');
+  b.className = p ? 'tem' : gitErro ? 'ruim' : '';
+  b.lastChild.textContent = p || (conferindo && !git.em ? 'Conferindo seus apps…' : gitErro === 'net' ? 'Sem internet' + (h ? ' · lista de ' + h : '') : gitErro ? 'GitHub não respondeu' + (h ? ' · lista de ' + h : '') : h ? 'Tudo em dia · ' + h : 'Novidades');
+  if ($('dNov').open) listarNov();
+}
+function linhaNov(a, sub, acoes) {
+  const li = document.createElement('li'), ic = document.createElement('span'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), ac = document.createElement('div');
+  ic.className = 'ic'; icone(ic, a); d.className = 'tx'; b.textContent = a.nome; s.textContent = sub; d.append(b, s); ac.className = 'ac';
+  for (const [txt, faz, url] of acoes) {
+    const x = document.createElement(url ? 'a' : 'button'); x.className = 'bt'; x.textContent = txt; x.setAttribute('aria-label', txt + ' ' + a.nome); x.onclick = faz;
+    if (url) { x.href = url; x.target = '_blank'; x.rel = 'noopener'; }
+    ac.append(x);
+  }
+  li.append(ic, d, ac); return li;
+}
+function bloco(id, titulo, linhas, nota) {
+  const e = $(id); e.replaceChildren(); if (!linhas.length) return;
+  const h = document.createElement('h3'), u = document.createElement('ul'); h.textContent = titulo; u.append(...linhas); e.append(h);
+  if (nota) { const p = document.createElement('p'); p.className = 'nota'; p.style.marginTop = 0; p.textContent = nota; e.append(p); }
+  e.append(u);
+}
+function listarNov() {
+  const l = apps(), data = t => t ? 'Atualizado ' + diaH(t).longo : 'Sem data ainda', quando = git.em ? diaH(git.em).longo : '';
+  $('nvSit').textContent = conferindo ? 'Conferindo o GitHub…' : gitErro === 'net' ? 'Sem internet agora.' + (quando ? ' Esta é a lista de ' + quando + '.' : '') : gitErro === 'limite' ? 'O GitHub pediu uma pausa. Dá para conferir de novo ' + diaH(git.espera).longo + '.' + (quando ? ' Esta é a lista de ' + quando + '.' : '') : gitErro ? 'O GitHub não respondeu.' + (quando ? ' Esta é a lista de ' + quando + '.' : ' Tente de novo daqui a pouco.') : quando ? 'Conferido no GitHub ' + quando + '.' : '';
+  $('nvJa').disabled = conferindo;
+  bloco('nvNovos', 'Apps novos', l.filter(novato).map(a => linhaNov(a, data(mudouEm(a)), [['Abrir', () => abriu(endereco(a)), endereco(a)], ['Esconder', () => esconder(a)]])), 'Já estão no fim da sua lista. Na vitrine dos clientes, só entram se você marcar.');
+  bloco('nvTodos', 'Últimas atualizações', l.filter(a => !novato(a) && endereco(a)).map((a, i) => [a, mudouEm(a), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map(([a, t]) => {
+    const u = endereco(a), e = estado[u] || {}, li = linhaNov(a, e.fora ? 'Fora do ar' : data(t), [['Abrir', () => abriu(u), u]]);
+    if (mudou(u)) { li.querySelector('small').className = 'mud'; li.querySelector('small').textContent += ' · você ainda não viu'; }
+    return li;
+  }));
+  bloco('nvFora', 'Escondidos', candidatos().filter(segurado).map(x => linhaNov(comoApp(x), L.escondidos.includes(x.nome.toLowerCase()) ? 'Você escondeu' : 'Parece de teste, ficou de fora', [['Mostrar', () => mostrarDeNovo(x)]])));
+}
+function esconder(a) {
+  reler(); const k = a.auto.toLowerCase(); if (!L.escondidos.includes(k)) L.escondidos.push(k);
+  guardar(); desenhar(); novidades();
+  salvo(a.nome + ' escondido', () => { reler(); L.escondidos = L.escondidos.filter(x => x !== k); guardar(); desenhar(); novidades(); });
+}
+function mostrarDeNovo(x) { // vira app escolhido por ele, então vale mesmo com nome de teste
+  reler(); const a = comoApp(x), k = x.nome.toLowerCase(); L.escondidos = L.escondidos.filter(i => i !== k);
+  if (!candidatos().some(y => y.nome === x.nome)) return novidades();
+  if (deTeste(x.nome) || !git.info[x.nome]) {
+    L.extras.push(Object.assign(limpo(a), { privado: false, deBase: false })); 
+    espiar(endereco(a)).then(o => { const e = L.extras.find(y => y.id === a.id); if (e && o && !o.falta) { e.icone ||= o.icone; if (e.nome === x.nome && o.nome) e.nome = curto(o.nome); guardar(); desenhar(); novidades(); } }).catch(() => {});
+  }
+  guardar(); desenhar(); novidades(); consultar(); salvo(a.nome + ' voltou para a Central');
+}
 
 function apps() {
   const priv = L.extras.filter(a => a.privado).map(a => a.id);
   const l = base.filter(a => !L.removidos.includes(a.id) && !priv.includes(a.id)).map(a => ({ ...a, ...(L.edicoes[a.id] || {}).para }));
-  for (const a of L.extras) if (!l.some(b => b.id === a.id)) l.push(a);
+  for (const a of [...L.extras, ...achados()]) if (!l.some(b => b.id === a.id)) l.push(a);
   const pos = a => { const i = L.ordem.indexOf(a.id); return i < 0 ? 1e6 : i; };
   return l.map((a, i) => [a, i]).sort((x, y) => pos(x[0]) - pos(y[0]) || x[1] - y[1]).map(x => x[0]);
 }
@@ -365,22 +523,27 @@ function gravarVisto() { try { localStorage.setItem(VISTO, JSON.stringify(visto)
 function marcar(url) { lerVisto(); visto[url] = estado[url].marca; gravarVisto(); }
 // novo de verdade: se o servidor informa datas, só conta a mais recente
 const maisNova = (m, v) => !!m && !!v && m !== v && !(/GMT$/.test(m) && /GMT$/.test(v) && Date.parse(m) <= Date.parse(v));
+const mudou = url => { const e = estado[url] || {}; return !e.fora && maisNova(e.marca, visto[url]); };
 function abriu(url) {
-  const e = estado[url];
+  const e = estado[url], a = apps().find(x => x.auto && endereco(x) === url);
+  if (a && novato(a)) { git.lidos.push(a.auto); gravarGit(); }
   aberto[url] = Date.now();
   if (e && !e.fora && maisNova(e.marca, visto[url])) marcar(url);
   sinalizar();
 }
 // No modo organizar os apps são botões, então nada aparece neles.
 function sinalizar() {
+  const chegou = new Set(apps().filter(novato).map(endereco));
   for (const el of document.querySelectorAll('#grade a.app')) {
-    const url = el.getAttribute('href'), e = estado[url] || {}, novo = !e.fora && maisNova(e.marca, visto[url]);
-    el.querySelectorAll('.ponto,.desde').forEach(x => x.remove()); el.classList.toggle('fora', !!e.fora); el.removeAttribute('aria-label');
+    const url = el.getAttribute('href'), e = estado[url] || {}, novo = mudou(url);
+    el.querySelectorAll('.ponto,.desde,.novo').forEach(x => x.remove()); el.classList.toggle('fora', !!e.fora); el.removeAttribute('aria-label');
+    if (!e.fora && chegou.has(url)) { el.firstChild.insertAdjacentHTML('beforeend', '<i class="novo">novo</i>'); el.setAttribute('aria-label', el.lastChild.textContent + ', app novo'); continue; }
     if (!e.fora && !novo) continue;
     const q = quedas[url], desde = e.fora && q && q.caiu ? diaH(q.caiu) : null;
     el.firstChild.insertAdjacentHTML('beforeend', e.fora ? '<i class="ponto cai">!</i>' + (desde ? `<i class="desde">desde<br>${desde.curto}</i>` : '') : '<i class="ponto"></i>');
     el.setAttribute('aria-label', el.lastChild.textContent + (e.fora ? ', fora do ar' + (desde ? ' desde ' + desde.longo : '') : ', atualizado'));
   }
+  novidades();
 }
 /* ---------- fora do ar desde quando (v4) ----------
    { endereço: { ok: última vez no ar, caiu: quando a Central viu a queda, hist: [[ok, caiu, voltou]] } }. Sem internet não conta como queda. */
@@ -440,10 +603,11 @@ const completar = () => { if (navigator.onLine !== false) navigator.serviceWorke
 const reconsultar = () => { if (document.visibilityState === 'visible' && Date.now() - ultima >= 3e5) consultar(); };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  relogio(); reconsultar(); completar();
+  relogio(); reconsultar(); conferir(); completar();
   if (!arr && !document.querySelector('dialog[open]')) { reler(); desenhar(); }
 });
-addEventListener('online', consultar); setInterval(reconsultar, 6e4);
+addEventListener('online', () => { consultar(); conferir(); }); addEventListener('offline', () => conferir());
+setInterval(() => { reconsultar(); if (document.visibilityState === 'visible' && Date.now() - git.em >= PAUSA && !gitErro) conferir(); }, 6e4);
 
 /* ---------- arrastar para mudar a ordem ---------- */
 let arr = null, soltou = 0;
@@ -513,6 +677,7 @@ function abrirApp(id) {
   const qd = a && quedas[endereco(a)], foi = qd && qd.hist.at(-1), cai = qd && qd.caiu; $('queda').hidden = !cai && !foi;
   if (cai) $('queda').innerHTML = `<b>Fora do ar desde ${diaH(cai).longo}</b>${qd.ok ? 'Última vez no ar: ' + diaH(qd.ok).longo + '.' : 'A Central ainda não tinha visto este app no ar.'}`;
   else if (foi) $('queda').innerHTML = `<b>No ar</b>Última queda: ${diaH(foi[1]).longo}. Voltou: ${diaH(foi[2]).longo}.`;
+  const dt = a && mudouEm(a); $('dataApp').hidden = !dt; if (dt) $('dataApp').textContent = (a.auto ? 'Achado no seu GitHub. ' : '') + 'Atualizado ' + diaH(dt).longo + '.';
   mostrarLink(a && !endereco(a) ? 'Falta o link deste app. Cole aqui o link do repositório.' : '');
   pintar();
   $('dApp').showModal(); $('dApp').scrollTop = 0;
@@ -589,6 +754,7 @@ $('fApp').onsubmit = e => {
   if (era && era.frase) a.frase = era.frase;
   if (era && era.vitrine && !a.privado) a.vitrine = true; // tela de adm nunca vai para a vitrine
   if (saiuDoPrivado) { L.extras.find(x => x.id === atual).id = a.id; L.ordem = L.ordem.map(i => i === atual ? a.id : i); }
+  if (era && era.auto && moradia(endereco(a)).k !== era.auto.toLowerCase()) L.escondidos.push(era.auto.toLowerCase()); // trocou o link: o antigo não volta como novo
   const b = naBase(a.id), antes = L.extras.findIndex(x => x.id === a.id);
   a.deBase = !!b; L.removidos = L.removidos.filter(i => i !== a.id);
   delete L.edicoes[a.id];
@@ -621,10 +787,13 @@ $('bCopia').onclick = async () => { const u = endereco(apps().find(a => a.id ===
 $('bRem').onclick = () => {
   const a = apps().find(x => x.id === atual), i = L.extras.findIndex(x => x.id === a.id), [extra] = i < 0 ? [] : L.extras.splice(i, 1);
   if (naBase(a.id) && !L.removidos.includes(a.id)) L.removidos.push(a.id);
+  // sem isto, a próxima conferência traria o app de volta como novo
+  const m = moradia(endereco(a)), k = !naBase(a.id) && (a.auto || m.raiz) && m.k && !L.escondidos.includes(m.k) ? m.k : '';
+  if (k) L.escondidos.push(k);
   guardar(); $('dApp').close(); desenhar();
   salvo(a.nome + ' removido', () => {
     if (extra && !L.extras.some(x => x.id === a.id)) L.extras.splice(i, 0, extra);
-    L.removidos = L.removidos.filter(x => x !== a.id); guardar(); desenhar();
+    L.removidos = L.removidos.filter(x => x !== a.id); if (k) L.escondidos = L.escondidos.filter(x => x !== k); guardar(); desenhar();
   });
 };
 
@@ -658,6 +827,15 @@ $('bZera').onclick = () => {
   L = vazio(); guardar(); $('dAju').close(); desenhar();
   salvo('Lista do GitHub de volta', () => { L = antes; guardar(); desenhar(); });
 };
+// o que não deve voltar sozinho em nenhum aparelho. Só nomes que já são públicos no GitHub.
+function listaIgnorar() {
+  const vai = apps().filter(a => !a.privado).map(a => moradia(endereco(a)).k), sai = [...IGN];
+  const mais = k => { if (k && !vai.includes(k) && !sai.some(x => x.toLowerCase() === k)) sai.push((git.repos.find(x => x.nome.toLowerCase() === k) || { nome: k }).nome); };
+  L.escondidos.forEach(mais);
+  for (const a of base) if (!vai.includes(moradia(endereco(a)).k)) mais(moradia(endereco(a)).k);
+  for (const a of L.extras) { const m = moradia(endereco(a)); if (a.privado && m.raiz && git.repos.some(x => x.nome.toLowerCase() === m.k)) mais(m.k); }
+  return sai.filter(x => !vai.includes(x.toLowerCase()));
+}
 function textoLista() {
   const linhas = apps().filter(a => !a.privado).map(a => {
     const o = { id: a.id, nome: a.nome, repo: a.repo || '', site: a.site || '', icone: a.icone || '' };
@@ -666,7 +844,7 @@ function textoLista() {
     if (a.vitrine) o.vitrine = true;
     return '  ' + JSON.stringify(o) + ',';
   });
-  return `// LISTA DE APPS DA CENTRAL. A ordem aqui é a ordem na tela.\n// Este arquivo é público no GitHub: não ponha aqui telas de adm.\nconst APPS = [\n${linhas.join('\n')}\n];\n// Título da vitrine, a tela para mostrar a clientes.\nconst VITRINE = ${JSON.stringify(titulo())};\n`;
+  return `// LISTA DE APPS DA CENTRAL. A ordem aqui é a ordem na tela.\n// Este arquivo é público no GitHub: não ponha aqui telas de adm.\nconst APPS = [\n${linhas.join('\n')}\n];\n// Título da vitrine, a tela para mostrar a clientes.\nconst VITRINE = ${JSON.stringify(titulo())};\n// Repositórios que não entram sozinhos na Central.\nconst IGNORAR = ${JSON.stringify(listaIgnorar())};\n`;
 }
 $('bPub').onclick = () => {
   reler();
@@ -698,6 +876,12 @@ function entrarVitrine(cliente) {
 function sairVitrine() { vit = ''; document.body.classList.remove('vit'); $('vitrine').hidden = true; desenhar(); $('bVit').focus(); }
 $('vSai').onclick = () => { if (history.state && history.state.vit) history.back(); else sairVitrine(); };
 addEventListener('popstate', () => { if (vit === 'dono') sairVitrine(); });
+$('bNov').onclick = () => { reler(); listarNov(); $('dNov').showModal(); $('dNov').scrollTop = 0; conferir(); };
+$('nvJa').onclick = async () => { await conferir(true); if (!gitErro) avisar('Conferido agora'); };
+$('dNov').addEventListener('close', () => { // já viu os novos
+  const n = apps().filter(novato); if (!n.length) return;
+  git.lidos.push(...n.map(a => a.auto)); gravarGit(); sinalizar();
+});
 $('bVit').onclick = () => {
   reler(); $('nVit').hidden = true; $('vNome').value = L.titulo || (titulo() === 'Conheça meus apps' ? '' : titulo());
   $('vLista').replaceChildren(...apps().filter(a => !a.privado && endereco(a)).map(a => {
@@ -719,6 +903,7 @@ function guardarVitrine() { // cada app só é regravado se mudou
     const b = naBase(a.id), i = L.extras.findIndex(x => x.id === a.id);
     if (i >= 0) L.extras[i] = { ...novo, privado: !!L.extras[i].privado, deBase: !!L.extras[i].deBase };
     else if (b) { if (JSON.stringify(limpo(novo)) === JSON.stringify(b)) delete L.edicoes[a.id]; else L.edicoes[a.id] = { de: JSON.stringify(b), para: limpo(novo) }; }
+    else L.extras.push(Object.assign(limpo(novo), { privado: false, deBase: false }));
   }
   guardar(); desenhar(); return n;
 }
@@ -732,7 +917,7 @@ $('vLink').onclick = async () => {
 };
 if (location.hash === '#vitrine') entrarVitrine(true);
 relogio(); setInterval(relogio, 5000);
-desenhar(); consultar();
+lerGit(); desenhar(); consultar(); conferir();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(completar).catch(() => {});
 }
 </script>

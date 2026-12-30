@@ -4,6 +4,7 @@
 // site: só preencha se o app abrir em outro endereço
 // icone: imagem na pasta icones (ou deixe '' para usar a letra)
 // Este arquivo é público no GitHub: não ponha aqui telas de adm.
+// App novo do GitHub entra sozinho na Central. Para um nunca entrar, escreva o nome do repositório em IGNORAR, no fim.
 const APPS = [
   { id: 'bolao',     nome: 'Bolão FC',  repo: 'https://github.com/thanox005/BOLAOFC',     site: '', icone: 'icones/bolao.png' },
   { id: 'profit',    nome: 'PROFIT',    repo: 'https://github.com/thanox005/PROFIT',      site: '', icone: 'icones/profit.png' },
@@ -17,3 +18,5 @@ const APPS = [
   { id: 'vale-a-pena', nome: 'Vale a pena?', repo: 'https://github.com/thanox005/VALEAPENA', site: '', icone: 'icones/vale-a-pena.svg' },
   { id: 'pedeai',    nome: 'Pedeaí',    repo: 'https://github.com/thanox005/pedeai',      site: '', icone: 'icones/pedeai.svg' },
 ];
+// Repositórios que não entram sozinhos na Central.
+const IGNORAR = ['CENTRAL', 'OCFAST', 'CATALOGO', 'ONCAMENTO', 'ADS', 'ADS-LAB', 'BOLAOFCTESTES', 'PROFITtestes', 'Profit3.7', 'P2P'];

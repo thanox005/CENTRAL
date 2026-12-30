@@ -1,7 +1,7 @@
 // Central de apps: guarda a tela para abrir sem internet.
 // O nome do cache é "central-v" e um número porque os outros apps do mesmo
 // github.io dividem o mesmo espaço: aqui só apagamos o que é da Central.
-const VERSAO = 'central-v4';
+const VERSAO = 'central-v5';
 const BASE = ['./', 'index.html', 'apps.js', 'manifest.json', 'icon-192.png'];
 // Se faltar algum ícone no GitHub, a Central abre sem internet do mesmo jeito.
 const ICONES = ['bolao.png', 'profit.png', 'rhcontrol.png', 'carne.svg', 'memoria.png', 'gestorxp.png', 'compras.png', 'boleia.png', 'nutridiet.png', 'vale-a-pena.svg', 'pedeai.svg'].map(i => 'icones/' + i);
